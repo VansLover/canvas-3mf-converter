@@ -356,4 +356,41 @@ details.log{background:#101113;border-color:var(--frame)}
 .openhint>div{padding:0 14px 12px 34px;font-size:13px;line-height:19px;color:var(--tx2)}
 .openhint ol{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 .openhint b{color:var(--tx);font-weight:600}
+/* Angaben des Designers */
+.design{margin-top:12px;padding:12px 14px;border:1px solid var(--frame);border-radius:10px;background:#141518;font-size:13px;line-height:19px;color:var(--tx2);display:grid;gap:6px}
+.design .dt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.design .dt b{color:var(--tx);font-size:14px;font-weight:600}
+.design .dl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.design .lic{border:1px solid rgb(242 194 48/.45);color:#f2c230;border-radius:999px;padding:1px 9px;font-size:12px;white-space:nowrap}
+.design .dnl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin-top:2px}
+.design p{margin:2px 0 0;white-space:pre-line;color:var(--tx)}
+.design details summary{cursor:pointer;color:var(--tx2)}
+.design details summary:hover{color:var(--tx)}
+.design details p{max-height:240px;overflow:auto;color:var(--tx2)}
+/* Meine Spulen, Reihenfolge-Tipp, eigene Filamentprofile */
+.mysp{margin:0 0 18px}
+.mysp summary{flex-wrap:wrap}
+.mysp .mysw{display:inline-flex;gap:5px;margin-left:10px;vertical-align:middle}
+.mysp .mysw .psw{width:16px;height:16px}
+.mysp .mysw .psw::after{inset:5px}
+.mysp .mys{margin-left:8px;color:var(--tx2);font-size:12px}
+.myrow{display:grid;grid-template-columns:52px auto 44px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+.myrow .nm{color:var(--tx);font-size:13px}
+.myrow .mychk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--tx2);white-space:nowrap}
+.myrow input[type=color]{width:40px;height:28px;padding:0;border:1px solid var(--frame2);border-radius:6px;background:none}
+.myrow input:disabled,.myrow select:disabled{opacity:.35}
+.mynow{margin:10px 0 0;color:var(--tx)}
+.psw.mine{box-shadow:inset 0 0 0 1px rgb(255 255 255/.18),0 0 0 1px #f2c230}
+.psw.mine.chg{box-shadow:0 0 0 2px #0d0e10,0 0 0 4px var(--ac)}
+.ohint{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:rgb(63 212 126/.07);border:1px solid rgb(63 212 126/.3);font-size:13px;color:var(--tx)}
+.ohint svg.i{width:16px;height:16px;color:var(--ac);flex:none}
+.ohint span{flex:1}
+.ohint .btn{min-height:30px;padding:4px 12px;flex:none}
+.pord{color:var(--ac);font-weight:600}
+.ufil{margin-top:10px}
+.ufil .btn{min-height:30px;padding:4px 10px;font-size:12px}
+.ufil .keep{margin:6px 0 0}
+.ufil .keep button{all:unset;cursor:pointer;color:var(--tx2);margin-left:4px}
+.ufil .keep button:hover{color:var(--er)}
+@media (max-width:520px){.myrow{grid-template-columns:44px auto 40px;}.myrow select{grid-column:1/-1}}
 </style>

@@ -253,17 +253,28 @@ const inView=i=>S.sel<0||S.used.has(i);
 const use=i=>(S.st[i+1]||0)+(S.parts[i+1]||0)*1000+S.segs.filter(s=>s.ex===i+1).reduce((a,s)=>a+(s.b==null?5:s.b-s.a),0)*500;
 /* Spulenplan über alle Platten: Eine Spule bleibt möglichst im selben Slot; muss getauscht werden,
    dann die Spule, die am spätesten wieder gebraucht wird. Gleiche Farbe + gleiches Material = eine Spule. */
-const spoolKey=f=>S.colors[f]+"|"+guessMat(S.types[f],S.names[f]).name;
-function computePlan(){
-  S.plan=null;
-  const idx=S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));if(idx.length<2)return;
-  const keepSel=S.sel,views=idx.map(i=>{S.sel=i;applyView();const used=[...S.used],u={};used.forEach(f=>u[f]=use(f));return {i,used,u};});
-  S.sel=keepSel;applyView();
-  const rep={};let loaded=[null,null,null,null];const plan=[];
-  views.forEach((v,n)=>{
-    const order=v.used.slice().sort((a,b)=>v.u[b]-v.u[a]||a-b),kept=[];
-    for(const f of order){const k=spoolKey(f);if(rep[k]==null)rep[k]=f;if(!kept.includes(k)&&kept.length<4)kept.push(k);}
-    const nextUse=k=>{for(let m=n+1;m<views.length;m++)if(views[m].used.some(f=>spoolKey(f)===k))return m;return 1e9;};
+/* Material je Filament: Elegoo-Vorschlag oder die gemerkte Wahl des Nutzers */
+const matOf=f=>{const g=guessMat(S.types[f],S.names[f]).name,pref=store.get("matPref",{})[g];return pref&&filProf(pref)?pref:g;};
+/* Meine Spulen: was gerade im Canvas steckt – je Slot {c: Farbe, m: Materialprofil} oder null (leer) */
+const mySpools=()=>{const v=store.get("mySpools",null);return Array.isArray(v)&&v.length===4&&v.some(Boolean)?v.map(x=>x&&x.c&&x.m?x:null):null;};
+const MY_MATCH=10; /* Farbabstand (CIEDE2000), bis zu dem eine Projektfarbe als „meine Spule“ gilt */
+/* Eine Spule = Farbe + Material. Passt eine Projektfarbe zu einer eingelegten Spule, ist es genau diese Spule. */
+function spoolKey(f){
+  const m=matOf(f),my=mySpools();
+  if(my){let bt=-1,bd=MY_MATCH;my.forEach((x,t)=>{if(x&&x.m===m){const d=dist(x.c,S.colors[f]);if(d<=bd){bd=d;bt=t;}}});if(bt>=0)return "my:"+bt;}
+  return S.colors[f]+"|"+m;
+}
+/* Spulenplan: eine Spule bleibt möglichst im selben Slot; muss getauscht werden, geht die Spule raus,
+   die am spätesten wieder gebraucht wird. views: genutzte Filamente je Platte, order: Druckreihenfolge */
+function simulate(views,order){
+  const my=mySpools(),rep={};let loaded=my?my.map((x,t)=>x?"my:"+t:null):[null,null,null,null];
+  const spoolOf=k=>k==null?null:k.startsWith("my:")?{c:my[+k.slice(3)].c,m:my[+k.slice(3)].m,f:rep[k]??-1,mine:true}:{c:S.colors[rep[k]],m:k.slice(k.indexOf("|")+1),f:rep[k],mine:false};
+  const keyCol=k=>k.startsWith("my:")?my[+k.slice(3)].c:S.colors[rep[k]];
+  const plan=[];let swaps=0,adds=0;
+  order.forEach((vi,n)=>{
+    const v=views[vi],sorted=v.used.slice().sort((a,b)=>v.u[b]-v.u[a]||a-b),kept=[];
+    for(const f of sorted){const k=spoolKey(f);if(rep[k]==null)rep[k]=f;if(!kept.includes(k)&&kept.length<4)kept.push(k);}
+    const nextUse=k=>{for(let m=n+1;m<order.length;m++)if(views[order[m]].used.some(f=>spoolKey(f)===k))return m;return 1e9;};
     const slotOf={};kept.forEach(k=>{const t=loaded.indexOf(k);if(t>=0)slotOf[k]=t;});
     for(const k of kept){if(slotOf[k]!=null)continue;
       const taken=Object.values(slotOf),free=[0,1,2,3].filter(t=>!taken.includes(t));
@@ -273,18 +284,41 @@ function computePlan(){
     const map=Array.from({length:S.N},(_,f)=>{
       if(!v.used.includes(f))return 0;
       const k=spoolKey(f);if(slotOf[k]!=null)return slotOf[k];
-      let bk=kept[0];kept.forEach(x=>{if(dist(S.colors[f],S.colors[rep[x]])<dist(S.colors[f],S.colors[rep[bk]]))bk=x;});return slotOf[bk];});
-    const changed=[0,1,2,3].filter(t=>n>0&&now[t]!==loaded[t]);
-    plan.push({i:v.i,map,used:[...new Set(kept.map(k=>slotOf[k]))],spool:now.map(k=>k==null?-1:rep[k]),changed,swap:changed.filter(t=>loaded[t]!=null),add:changed.filter(t=>loaded[t]==null)});
-    loaded=now;
+      let bk=kept[0];kept.forEach(x=>{if(dist(S.colors[f],keyCol(x))<dist(S.colors[f],keyCol(bk)))bk=x;});return slotOf[bk];});
+    const changed=[0,1,2,3].filter(t=>(n>0||my)&&now[t]!==loaded[t]&&now[t]!=null);
+    const e={i:v.i,map,used:[...new Set(kept.map(k=>slotOf[k]))],spools:now.map(spoolOf),changed,swap:changed.filter(t=>loaded[t]!=null),add:changed.filter(t=>loaded[t]==null),before:loaded.map(spoolOf)};
+    swaps+=e.swap.length;adds+=e.add.length;plan.push(e);loaded=now;
   });
-  S.plan=plan;
+  return {plan,swaps,adds};
 }
-const planOf=i=>S.plan&&S.plan.find(e=>e.i===i);
+/* Alle Reihenfolgen durchprobieren (bis 7 Platten) und die mit den wenigsten Spulenwechseln finden */
+function bestOrder(views){
+  const n=views.length;if(n<3||n>7)return null;
+  const id=views.map((v,i)=>i),score=r=>r.swaps*100+r.adds;let best={order:id,...simulate(views,id)};
+  const perm=(a,k)=>{if(k===n){const r=simulate(views,a);if(score(r)<score(best))best={order:a.slice(),...r};return;}
+    for(let i=k;i<n;i++){[a[k],a[i]]=[a[i],a[k]];perm(a,k+1);[a[k],a[i]]=[a[i],a[k]];}};
+  perm(id.slice(),0);return best;
+}
+function computePlan(){
+  S.plan=null;S.allPlan=null;S.orderHint=null;
+  const keepSel=S.sel,viewOf=i=>{S.sel=i;applyView();const used=[...S.used],u={};used.forEach(f=>u[f]=use(f));return {i,used,u};};
+  const idx=S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));
+  if(idx.length>=2){
+    const views=idx.map(viewOf);
+    if(!(S.order&&S.order.length===idx.length&&S.order.every(i=>idx.includes(i))))S.order=null;
+    const ord=S.order?S.order.map(i=>idx.indexOf(i)):views.map((v,n)=>n),cur=simulate(views,ord);
+    S.plan=cur.plan;S.planStats={swaps:cur.swaps,adds:cur.adds};
+    const b=bestOrder(views),bo=b&&b.order.map(n=>idx[n]);
+    if(b&&b.swaps<cur.swaps&&!(S.order&&S.order.join()===bo.join()))S.orderHint={order:bo,swaps:b.swaps,save:cur.swaps-b.swaps};
+  }
+  if(mySpools()){const v=viewOf(-1);S.allPlan=simulate([v],[0]).plan[0];}
+  S.sel=keepSel;applyView();
+}
+const planOf=i=>i<0?S.allPlan:S.plan&&S.plan.find(e=>e.i===i);
 function autoMap(){
   const N=S.N;
   S.edited=[false,false,false,false];S.matEdited=[false,false,false,false];
-  const pe=S.sel>=0&&planOf(S.sel);if(pe){S.map=pe.map.slice();return;}
+  const pe=planOf(S.sel);if(pe){S.map=pe.map.slice();return;}
   if(S.sel<0&&N<=4){S.map=Array.from({length:N},(_,i)=>i);return;}
   const cand=S.sel<0?[...Array(N).keys()]:[...S.used];
   if(S.sel>=0&&cand.length<=4){S.map=Array.from({length:N},(_,i)=>{const k=cand.indexOf(i);return k>=0?k:0;});return;}
@@ -301,6 +335,13 @@ const best=(t,map=S.map)=>{let b=-1;map.forEach((m,i)=>{if(m===t&&inView(i)&&(b<
 
 /* ---------- Elegoo-Profile ---------- */
 const DEFAULT_MAT="Elegoo PLA @ECC";
+/* Filamentprofile: Elegoo-Systemprofile plus eigene, geladene Benutzerprofile (die von einem Elegoo-Profil erben) */
+const userFils=()=>store.get("userFilaments",[]).filter(u=>u&&u.name&&u.inherits&&u.c&&u.target===S.target&&PROF&&PROF.filaments[u.inherits]&&!PROF.filaments[u.name]);
+function filProf(n){
+  if(!n||!PROF)return null;if(PROF.filaments[n])return PROF.filaments[n];
+  const u=userFils().find(x=>x.name===n);if(!u)return null;const b=PROF.filaments[u.inherits];
+  return {t:b.t,id:b.id,c:Object.assign({},b.c,u.c),user:{inherits:u.inherits,diff:Object.keys(u.c)}};
+}
 const matLabel=n=>n.replace(/^Elegoo /,"").replace(/ @ECC$/,"");
 /* Bambu-Filament → passendes Elegoo-Profil für den Centauri Carbon. exact=false: kein echtes Gegenstück */
 function guessMat(type,name){
@@ -321,11 +362,13 @@ function guessMat(type,name){
   return {name:r,exact};
 }
 function slots(){
-  const pe=S.sel>=0&&planOf(S.sel);
+  const pe=planOf(S.sel);
   for(let t=0;t<4;t++){
-    let i=best(t);if(i<0&&pe&&pe.spool[t]>=0)i=pe.spool[t]; /* Slot auf dieser Platte unbenutzt: die Spule, die laut Plan noch darin steckt */
-    if(!S.edited[t])S.slot[t]=i<0?"#808080":S.colors[i];
-    if(!S.matEdited[t]){const g=i<0?DEFAULT_MAT:guessMat(S.types[i],S.names[i]).name,pref=store.get("matPref",{})[g];S.mat[t]=pref&&PROF.filaments[pref]?pref:g;}
+    const i=best(t),sp=pe&&pe.spools[t];
+    /* Eingelegte eigene Spule oder auf dieser Platte unbenutzter Slot: Farbe und Material der Spule, die laut Plan darin steckt */
+    const fromSpool=sp&&(sp.mine||i<0);
+    if(!S.edited[t])S.slot[t]=fromSpool?sp.c:i<0?"#808080":S.colors[i];
+    if(!S.matEdited[t])S.mat[t]=fromSpool&&filProf(sp.m)?sp.m:i<0?DEFAULT_MAT:matOf(i);
   }
 }
 const nozzle=()=>{const d=parseFloat(first(S.settings.nozzle_diameter))||0.4;return [0.2,0.4,0.6,0.8].reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a,0.4);};
@@ -427,6 +470,8 @@ async function load(file){
     const settings=JSON.parse(await pf.async("string"));
     const st={},parts={},plates=[],oname={},objEx={},objParts={};let maxEx=1,first_=0,baseEx=1;
     const gcode=Object.keys(zip.files).filter(n=>/^Metadata\/plate_\d+\.gcode$/i.test(n)).length;
+    const meta={};{const mf0=zip.file("3D/3dmodel.model");if(mf0){const head=(await mf0.async("string")).slice(0,400000).split("<resources")[0];
+      for(const m of head.matchAll(/<metadata\s+name="([^"]+)"\s*>([^<]*)<\/metadata>/g))meta[m[1]]=m[2];}}
     for(const n of Object.keys(zip.files)){
       if(!/\.model$/i.test(n)||zip.files[n].dir)continue;
       const t=await zip.file(n).async("string");
@@ -463,7 +508,7 @@ async function load(file){
     for(const p of plates){const f=zip.file((p.thumb||`Metadata/plate_${p.id}.png`).replace(/^\//,""));if(f){try{p.url=URL.createObjectURL(new Blob([await f.async("uint8array")],{type:"image/png"}));}catch(e){}}}
     (S.plates||[]).forEach(p=>{if(p.url)URL.revokeObjectURL(p.url);});
     /* Erst jetzt den Zustand ersetzen: ein Fehler oben lässt die vorherige Datei unangetastet */
-    Object.assign(S,{file,name:file.name.replace(/\.3mf$/i,""),settings,st,parts,plates:plates.sort((a,b)=>(+a.id||0)-(+b.id||0)),oname,objEx,objParts,layers,baseEx,gcode,out:null,blob:null,plate:0,sel:-1,items:[],bed:null,proc:"",all:{st,parts}});
+    Object.assign(S,{file,meta,order:null,name:file.name.replace(/\.3mf$/i,""),settings,st,parts,plates:plates.sort((a,b)=>(+a.id||0)-(+b.id||0)),oname,objEx,objParts,layers,baseEx,gcode,out:null,blob:null,plate:0,sel:-1,items:[],bed:null,proc:"",all:{st,parts}});
     S.segs=segsAll();
     const pa=settings.printable_area;
     if(Array.isArray(pa)&&pa.length>=3){const q=pa.map(s=>String(s).split("x").map(Number)),xs=q.map(a=>a[0]),ys=q.map(a=>a[1]);if(xs.concat(ys).every(isFinite))S.bed={x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};}
@@ -486,7 +531,7 @@ async function load(file){
     fileMeta();
     $("#drop").hidden=true;$("#fileRow").hidden=false;
     $("#result").hidden=true;$("#logw").hidden=true;
-    render();renderProfile();setStep();setGo();
+    renderDesign();render();renderProfile();setStep();setGo();
     ["#st2","#st3"].forEach((s,i)=>{const el=$(s);el.classList.remove("reveal");void el.offsetWidth;el.style.animationDelay=(i*50)+"ms";el.classList.add("reveal");});
   }catch(e){showError(e.ui||(()=>friendly(e)));}
   finally{
@@ -499,6 +544,31 @@ async function load(file){
 /* ---------- Darstellung ---------- */
 const dropText=()=>{$("#dropT1").innerHTML=tr("3MF-Datei hier ablegen oder <u>auswählen</u>","Drop a 3MF file here or <u>browse</u>");};
 const fileMeta=()=>{if(S.file)$("#fmeta").textContent=mb(S.file.size)+" · "+pl(S.N,"Filament","Filamente","filament","filaments")+" · "+pl(S.plates.length,"Platte","Platten","plate","plates");};
+/* Angaben des Designers aus der Datei: Titel, Designer, Lizenz, Hinweise zum Druckprofil, Beschreibung */
+const htmlText=s=>{if(!s)return "";let h=s;for(let k=0;k<3&&/&(lt|gt|amp|quot|#\d+);/.test(h)&&!/<\w/.test(h);k++){const t=document.createElement("textarea");t.innerHTML=h;h=t.value;}
+  const d=new DOMParser().parseFromString(h.replace(/<(br|\/p|\/h\d|\/li|\/div)\b[^>]*>/gi,"$&\n"),"text/html");
+  return (d.body.textContent||"").replace(/\u00a0/g," ").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();};
+function licenceInfo(l){
+  const s=String(l||"").trim();if(!s)return null;
+  if(/standard digital file/i.test(s))return [s,tr("Nur für den privaten Gebrauch: Datei nicht weitergeben und keine Drucke verkaufen.","Personal use only: do not share the file and do not sell prints.")];
+  const u=s.toUpperCase(),p=[];
+  if(/CC0|PUBLIC DOMAIN/.test(u))return [s,tr("Frei nutzbar, ohne Bedingungen.","Free to use without conditions.")];
+  if(/\bBY\b|CC[- ]?BY|ATTRIBUTION/.test(u))p.push(tr("Designer nennen","credit the designer"));
+  if(/\bNC\b|NON-?COMMERCIAL/.test(u))p.push(tr("keine kommerzielle Nutzung, also keine Drucke verkaufen","no commercial use, so no selling prints"));
+  if(/\bND\b|NO ?DERIV/.test(u))p.push(tr("keine bearbeiteten Versionen weitergeben","do not share modified versions"));
+  if(/\bSA\b|SHARE ?ALIKE/.test(u))p.push(tr("Bearbeitungen unter gleicher Lizenz weitergeben","share modifications under the same licence"));
+  return [s,p.length?p.join(" · ")[0].toUpperCase()+p.join(" · ").slice(1)+".":tr("Bedingungen beim Designer nachlesen.","Check the designer's terms.")];
+}
+function renderDesign(){
+  const m=S.meta||{},el=$("#design"),t=m.Title||"",who=m.Designer||m.ProfileUserName||"",lic=licenceInfo(m.License),notes=htmlText(m.ProfileDescription),desc=htmlText(m.Description);
+  el.hidden=!(t||who||lic||notes);if(el.hidden){el.innerHTML="";return;}
+  const remix=/remix/i.test(m.Origin||"");
+  el.innerHTML=`<div class="dt">${t?`<b>${esc(t)}</b>`:""}${who?`<span>${tr("von","by")} ${esc(who)}${remix?" · Remix":""}</span>`:""}</div>
+    ${m.ProfileTitle?`<div class="dp">${tr("Druckprofil","Print profile")}: ${esc(m.ProfileTitle)}</div>`:""}
+    ${lic?`<div class="dl"><span class="lic">${esc(lic[0])}</span><span>${esc(lic[1])}</span></div>`:""}
+    ${notes?`<div class="dn"><span class="dnl">${tr("Hinweise des Designers","Designer's notes")}</span><p>${esc(notes)}</p></div>`:""}
+    ${desc?`<details class="dd"><summary>${tr("Beschreibung des Modells","Model description")}</summary><p>${esc(desc)}</p></details>`:""}`;
+}
 function render(){
   const s=S.settings,tot=Object.entries(S.st).filter(([k])=>+k>0).reduce((a,[,v])=>a+v,0);
   const nCh=S.layers.filter(l=>l.type==="2"&&(S.sel<0||l.pid===S.plates[S.sel].id)).length;
@@ -535,7 +605,8 @@ function render(){
 /* Plattenauswahl: jede Platte einzeln oder alle zusammen */
 function plateColors(i){const keep=S.sel;S.sel=i;applyView();const n=S.used.size;S.sel=keep;applyView();return n;}
 function renderPlateSel(){
-  const row=$("#plateRow");row.hidden=S.plates.length<2;if(row.hidden){$("#plateThumbs").hidden=true;return;}
+  renderMy();
+  const row=$("#plateRow");row.hidden=S.plates.length<2;if(row.hidden){$("#plateThumbs").hidden=true;$("#plan").hidden=true;return;}
   const all=plateColors(-1);
   $("#plateSel").innerHTML=S.plates.map((p,i)=>{const n=plateColors(i),empty=plateEmpty(i);return `<option value="${i}"${S.sel===i?" selected":""}${empty?" disabled":""}>${tr("Platte","Plate")} ${esc(p.id)}${p.name?" · "+esc(p.name):""} – ${empty?tr("leer","empty"):pl(n,"Farbe","Farben","colour","colours")+(n>4?tr(" (wird zusammengelegt)"," (will be merged)"):"")}</option>`;}).join("")+
     `<option value="-1"${S.sel<0?" selected":""}>${tr("Alle Platten in einer Datei","All plates in one file")} – ${pl(all,"Farbe","Farben","colour","colours")}${all>4?tr(" (wird zusammengelegt)"," (will be merged)"):""}</option>`;
@@ -548,35 +619,62 @@ function renderPlateSel(){
 /* Spulen je Platte: welche Spule in welchem Slot steckt und wo gewechselt wird */
 function renderPlan(){
   const el=$("#plan");el.hidden=!S.plan;if(!S.plan)return;
-  const nCh=S.plan.reduce((a,e)=>a+e.swap.length,0);
-  const sw=(e,t)=>{const f=e.spool[t],u=e.used.includes(t),c=e.changed.includes(t);
-    if(f<0)return `<span class="psw empty" title="Slot ${t+1}: ${tr("leer","empty")}"></span>`;
-    const lbl=`Slot ${t+1}: ${colName(S.colors[f])} ${S.colors[f].toUpperCase()} · ${matLabel(guessMat(S.types[f],S.names[f]).name)}${u?"":" · "+tr("auf dieser Platte nicht benutzt","not used on this plate")}${c?" · "+tr("neu eingelegt","newly loaded"):""}`;
-    return `<span class="psw${u?"":" idle"}${c?" chg":""}" style="background:${S.colors[f]}" title="${esc(lbl)}" aria-label="${esc(lbl)}" role="img"></span>`;};
-  el.innerHTML=`<p class="lbl"><span>${tr("Spulen je Platte","Spools per plate")}</span><span class="pn">${nCh?pl(nCh,"Spulenwechsel","Spulenwechsel","spool swap","spool swaps"):tr("keine Spulenwechsel","no spool swaps")}</span></p>
-    <div class="prows">${S.plan.map((e,n)=>{const p=S.plates[e.i],k=e.changed.filter(t=>e.spool[t]>=0).length;
-      return `<button type="button" class="prow2" data-i="${e.i}" aria-pressed="${S.sel===e.i}" data-k="${k}"><span class="pnm">${tr("Platte","Plate")} ${esc(p.id)}${p.name?`<span class="pnx"> · ${esc(p.name)}</span>`:""}</span><span class="psws">${[0,1,2,3].map(t=>sw(e,t)).join("")}</span><span class="pch">${n===0?tr("Start","start"):[e.swap.length?(LANG==="en"?`swap ${e.swap.length}`:`${e.swap.length} tauschen`):"",e.add.length?(LANG==="en"?`load ${e.add.length}`:`${e.add.length} einlegen`):""].filter(Boolean).join(", ")||tr("kein Wechsel","no swap")}</span></button>`;}).join("")}</div>
-    <p class="keep" style="margin:6px 0 0">${tr("Automatisch so geplant, dass jede Spule möglichst im selben Slot bleibt. Grün umrandet = neu einlegen, blass = steckt, wird aber nicht gebraucht.","Planned so every spool stays in the same slot where possible. Green ring = load new spool, faded = loaded but not needed.")}</p>`;
+  const my=mySpools(),st=S.planStats||{swaps:0,adds:0};
+  const sw=(e,t)=>{const sp=e.spools[t],u=e.used.includes(t),c=e.changed.includes(t);
+    if(!sp)return `<span class="psw empty" title="Slot ${t+1}: ${tr("leer","empty")}"></span>`;
+    const lbl=`Slot ${t+1}: ${colName(sp.c)} ${sp.c.toUpperCase()} · ${matLabel(sp.m)}${sp.mine?" · "+tr("deine Spule","your spool"):""}${u?"":" · "+tr("auf dieser Platte nicht benutzt","not used on this plate")}${c?" · "+(e.swap.includes(t)?tr("tauschen","swap"):tr("einlegen","load")):""}`;
+    return `<span class="psw${u?"":" idle"}${c?" chg":""}${sp.mine?" mine":""}" style="background:${sp.c}" title="${esc(lbl)}" aria-label="${esc(lbl)}" role="img"></span>`;};
+  const what=(e,n)=>[e.swap.length?(LANG==="en"?`swap ${e.swap.length}`:`${e.swap.length} tauschen`):"",e.add.length?(LANG==="en"?`load ${e.add.length}`:`${e.add.length} einlegen`):""].filter(Boolean).join(", ")||(n===0&&!my?tr("Start","start"):tr("kein Wechsel","no swap"));
+  const hint=S.orderHint?`<div class="ohint">${icon("redo")}<span>${tr("Tipp","Tip")}: ${tr("In der Reihenfolge","In the order")} <b>${S.orderHint.order.map(i=>S.plates[i].id).join(" → ")}</b> ${LANG==="en"?`you need only ${pl(S.orderHint.swaps,"","","spool swap","spool swaps").trim()} instead of ${st.swaps}`:`sind es nur ${S.orderHint.swaps} statt ${st.swaps} Spulenwechsel`}.</span><button class="btn" type="button" id="ordApply">${tr("Übernehmen","Apply")}</button></div>`
+    :S.order?`<div class="ohint">${icon("ok")}<span>${tr("Druckreihenfolge angepasst – so sind es die wenigsten Spulenwechsel.","Print order adjusted for the fewest spool swaps.")}</span><button class="btn ghost" type="button" id="ordReset">${tr("Wie im Projekt","As in project")}</button></div>`:"";
+  el.innerHTML=`<p class="lbl"><span>${S.order?tr("Spulen je Platte, in Druckreihenfolge","Spools per plate, in print order"):tr("Spulen je Platte","Spools per plate")}</span><span class="pn">${st.swaps?pl(st.swaps,"Spulenwechsel","Spulenwechsel","spool swap","spool swaps"):tr("keine Spulenwechsel","no spool swaps")}</span></p>${hint}
+    <div class="prows">${S.plan.map((e,n)=>{const p=S.plates[e.i];
+      return `<button type="button" class="prow2" data-i="${e.i}" aria-pressed="${S.sel===e.i}"><span class="pnm">${S.order?`<span class="pord">${n+1}.</span> `:""}${tr("Platte","Plate")} ${esc(p.id)}${p.name?`<span class="pnx"> · ${esc(p.name)}</span>`:""}</span><span class="psws">${[0,1,2,3].map(t=>sw(e,t)).join("")}</span><span class="pch">${what(e,n)}</span></button>`;}).join("")}</div>
+    <p class="keep" style="margin:6px 0 0">${tr("Automatisch so geplant, dass jede Spule möglichst im selben Slot bleibt. Grün umrandet = neu einlegen oder tauschen, blass = steckt, wird aber nicht gebraucht.","Planned so every spool stays in the same slot where possible. Green ring = load or swap, faded = loaded but not needed.")}${my?"":" "+tr("Trag unter „Meine Spulen“ ein, was gerade im Canvas steckt – dann plant der Konverter damit.","Enter under “My spools” what is loaded in the Canvas right now, and the plan starts from it.")}</p>`;
   el.querySelectorAll(".prow2").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.sel===i)return;S.sel=i;applyView();autoMap();render();renderProfile();invalidate();});
+  const reorder=o=>{S.order=o;computePlan();if(S.sel>=0&&o&&!o.includes(S.sel))S.sel=o[0];applyView();autoMap();render();renderProfile();invalidate();};
+  if($("#ordApply"))$("#ordApply").onclick=()=>{const o=S.orderHint.order;reorder(o);if(S.sel!==o[0]){S.sel=o[0];applyView();autoMap();render();renderProfile();}};
+  if($("#ordReset"))$("#ordReset").onclick=()=>reorder(null);
 }
-/* Spulenplan als Text (für die ZIP), aus den tatsächlich umgewandelten Platten */
+/* Meine Spulen: einmal eintragen, was gerade im Canvas steckt */
+function renderMy(){
+  const el=$("#mySp");if(!el||!PROF)return;const my=mySpools(),cur=store.get("mySpools",null)||[null,null,null,null];
+  $("#mySpT").innerHTML=`${tr("Meine Spulen im Canvas","My spools in the Canvas")}<span class="mysw">${[0,1,2,3].map(t=>my&&my[t]?`<span class="psw mine" style="background:${my[t].c}" title="Slot ${t+1}: ${esc(colName(my[t].c)+" · "+matLabel(my[t].m))}"></span>`:`<span class="psw empty"></span>`).join("")}</span><span class="mys">${my?"":tr("nicht eingetragen","not set")}</span>`;
+  const rows=[0,1,2,3].map(t=>{const x=cur[t];return `<div class="myrow"><span class="nm">Slot ${t+1}</span>
+      <label class="mychk"><input type="checkbox" data-t="${t}" class="myon"${x?" checked":""}> ${tr("belegt","loaded")}</label>
+      <input type="color" class="mycol" data-t="${t}" value="${x?x.c:"#ffffff"}"${x?"":" disabled"} aria-label="${tr("Farbe Slot","Colour slot")} ${t+1}">
+      <select class="mat mymat" data-t="${t}"${x?"":" disabled"} aria-label="${tr("Material Slot","Material slot")} ${t+1}">${matOptions(x?x.m:DEFAULT_MAT)}</select></div>`;}).join("");
+  let nowTxt="";const ap=S.allPlan&&(S.sel<0||!S.plan)?S.allPlan:null;
+  if(ap){const parts=[0,1,2,3].filter(t=>ap.changed.includes(t)).map(t=>`Slot ${t+1}: ${ap.swap.includes(t)?tr("tauschen gegen","swap for"):tr("einlegen","load")} ${colName(ap.spools[t].c)} (${matLabel(ap.spools[t].m)})`);
+    nowTxt=`<p class="mynow">${parts.length?tr("Für diese Datei: ","For this file: ")+parts.join(" · "):tr("Für diese Datei musst du keine Spule tauschen.","No spool swap needed for this file.")}</p>`;}
+  $("#mySpB").innerHTML=`${rows}${nowTxt}<p class="keep" style="margin:8px 0 0">${tr("Farben, die bis auf kleine Abweichungen zu einer eingelegten Spule mit gleichem Material passen, kommen in deren Slot. Gespeichert nur in diesem Browser.","Colours that closely match a loaded spool of the same material go into its slot. Saved in this browser only.")}</p>`;
+  const save=()=>{const v=[0,1,2,3].map(t=>{const on=el.querySelector(`.myon[data-t="${t}"]`).checked;return on?{c:el.querySelector(`.mycol[data-t="${t}"]`).value,m:el.querySelector(`.mymat[data-t="${t}"]`).value}:null;});
+    store.set("mySpools",v);if(S.settings){computePlan();autoMap();render();renderProfile();invalidate();}else renderMy();};
+  el.querySelectorAll(".myon").forEach(c=>c.onchange=save);el.querySelectorAll(".mycol").forEach(c=>c.onchange=save);el.querySelectorAll(".mymat").forEach(c=>c.onchange=save);
+}
+/* Spulenplan als Text (für die ZIP): Druckreihenfolge, Spulen je Slot und was vor jeder Platte zu tun ist */
 function planText(rows){
-  const L=[tr(`Canvas – Spulen je Platte: ${S.name}`,`Canvas – spools per plate: ${S.name}`),""];let prev=null;
-  for(const r of rows){
-    const p=S.plates[r.i];L.push(`${tr("Platte","Plate")} ${p.id}${p.name?" · "+p.name:""}  →  ${r.file}`);
+  const L=[tr(`Canvas – Spulen je Platte: ${S.name}`,`Canvas – spools per plate: ${S.name}`),""],my=mySpools();
+  if(my){L.push(tr("Ausgangslage (Meine Spulen):","Starting point (my spools):"));my.forEach((x,t)=>L.push(`  Slot ${t+1}: ${x?x.c.toUpperCase()+" "+colName(x.c)+" · "+matLabel(x.m):tr("leer","empty")}`));L.push("");}
+  rows.forEach((r,n)=>{
+    const p=S.plates[r.i],e=planOf(r.i);
+    L.push(`${n+1}. ${tr("Platte","Plate")} ${p.id}${p.name?" · "+p.name:""}  →  ${r.file}${r.own?tr("  (eigene Zuordnung)","  (own assignment)"):""}`);
     for(let t=0;t<4;t++){
-      if(!r.slots[t])continue;const [c,m,u]=r.slots[t],add=prev&&!prev.slots[t],ch=prev&&prev.slots[t]&&(prev.slots[t][0]!==c||prev.slots[t][1]!==m);
-      L.push(`  Slot ${t+1}: ${c} ${colName(c)} · ${matLabel(m)}${u?"":tr("  (nicht benutzt)","  (not used)")}${ch?tr("   ← wechseln","   ← swap"):add?tr("   ← einlegen","   ← load"):""}`);
+      const sp=e&&!r.own?e.spools[t]:(r.slots[t]?{c:r.slots[t][0],m:r.slots[t][1]}:null);if(!sp)continue;
+      const u=e&&!r.own?e.used.includes(t):r.slots[t]&&r.slots[t][2];
+      const act=e&&!r.own&&e.changed.includes(t)?(e.swap.includes(t)?tr("   ← wechseln","   ← swap"):tr("   ← einlegen","   ← load")):"";
+      L.push(`  Slot ${t+1}: ${sp.c.toUpperCase()} ${colName(sp.c)} · ${matLabel(sp.m)}${u?"":tr("  (nicht benutzt)","  (not used)")}${act}`);
     }
-    L.push("");prev=r;
-  }
+    L.push("");
+  });
   return L.join("\r\n");
 }
 function matOptions(sel){
-  const groups={};
+  const own=userFils(),groups={};
   for(const n of Object.keys(PROF.filaments)){const g=PROF.filaments[n].t;(groups[g]=groups[g]||[]).push(n);}
   const order=["PLA","PETG","ABS","ASA","PC","PA","TPU"];
-  return Object.keys(groups).sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexOf(b)+99)%99||a.localeCompare(b)).map(g=>`<optgroup label="${esc(g)}">${groups[g].sort((a,b)=>a===DEFAULT_MAT?-1:b===DEFAULT_MAT?1:a.localeCompare(b)).map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(matLabel(n))}</option>`).join("")}</optgroup>`).join("");
+  return Object.keys(groups).sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexOf(b)+99)%99||a.localeCompare(b)).map(g=>`<optgroup label="${esc(g)}">${groups[g].sort((a,b)=>a===DEFAULT_MAT?-1:b===DEFAULT_MAT?1:a.localeCompare(b)).map(n=>`<option value="${esc(n)}"${n===sel?" selected":""}>${esc(matLabel(n))}</option>`).join("")}</optgroup>`).join("")
+    +(own.length?`<optgroup label="${esc(tr("Eigene Profile","Own profiles"))}">${own.map(u=>`<option value="${esc(u.name)}"${u.name===sel?" selected":""}>${esc(u.name)}</option>`).join("")}</optgroup>`:"");
 }
 function renderSlots(){
   $("#slots").innerHTML=[0,1,2,3].map(t=>{
@@ -696,7 +794,7 @@ const platesToZip=()=>S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));
 async function convertAll(){
   if(S.busy||!S.file)return;
   if(S.out&&S.blob&&S.out.zip){save();setGo();return;}
-  const idx=platesToZip();if(idx.length<2)return;
+  const idx=S.plan?S.plan.map(e=>e.i):platesToZip();if(idx.length<2)return;
   const keep={sel:S.sel,map:S.map.slice(),slot:S.slot.slice(),mat:S.mat.slice(),edited:S.edited.slice(),matEdited:S.matEdited.slice(),proc:S.proc};
   const restore=()=>{Object.assign(S,{sel:keep.sel,map:keep.map.slice(),slot:keep.slot.slice(),mat:keep.mat.slice(),edited:keep.edited.slice(),matEdited:keep.matEdited.slice(),proc:keep.proc});applyView();};
   S.busyKind="all";lock(true);
@@ -709,9 +807,9 @@ async function convertAll(){
       const nEr=r.L.filter(l=>l[0]==="er").length,nm=p.name;
       L.push([r.ok?"hok":"her",()=>`${tr("Platte","Plate")} ${p.id}${nm?" · "+nm:""}: `+(r.out?r.out.file:tr("fehlgeschlagen","failed"))+(nEr?` (${pl(nEr,"Fehler","Fehler","error","errors")})`:"")]);
       r.L.forEach(([c,t])=>L.push([c,t,1]));
-      if(r.blob){outer.file(r.out.file,r.blob);
+      if(r.blob){r.out.file=(S.order?`${n}_`:"")+r.out.file;outer.file(r.out.file,r.blob);
         const M=Math.max(...S.map)+1,usedT=new Set(S.map.filter((t,f)=>inView(f)));
-        planRows.push({i,file:r.out.file,slots:[0,1,2,3].map(t=>t<M?[S.slot[t].toUpperCase(),S.mat[t],usedT.has(t)]:null)});}
+        planRows.push({i,file:r.out.file,own:i===keep.sel&&(keep.edited.some(Boolean)||keep.matEdited.some(Boolean)||keep.map.join()!==((planOf(i)||{}).map||[]).join()),slots:[0,1,2,3].map(t=>t<M?[S.slot[t].toUpperCase(),S.mat[t],usedT.has(t)]:null)});}
       if(!r.ok)allOk=false;
     }
     if(planRows.length)outer.file(tr("Spulenplan.txt","spool-plan.txt"),"\ufeff"+planText(planRows));
@@ -886,14 +984,15 @@ async function buildOne(){
     bedCheck().forEach(x=>{if(x.state!=="none")log(x.state==="ok"?"ok":"wa",()=>x.state==="ok"?tr(`Platte ${x.p.id}: passt auf das Druckbett des Centauri Carbon`,`Plate ${x.p.id}: fits on the Centauri Carbon bed`):tr(`Platte ${x.p.id}: passt nicht auf das Druckbett des Centauri Carbon`,`Plate ${x.p.id}: does not fit on the Centauri Carbon bed`));});
 
     /* 7) Projekteinstellungen neu aufbauen: Elegoo-Systemprofile + vom Designer übernommene Werte */
-    const s0=S.settings,pr=PROF.printers[pName],pc=PROF.processes[cName],fl=mats.map(n=>PROF.filaments[n]);
+    const s0=S.settings,pr=PROF.printers[pName],pc=PROF.processes[cName],fl=mats.map(n=>filProf(n));
     if(!pr||!pc||fl.some(x=>!x))throw new Error(tr("Elegoo-Profil nicht gefunden","Elegoo profile not found"));
     const cfg={name:"project_settings",from:"project"};
     Object.assign(cfg,JSON.parse(JSON.stringify(pr.c)),JSON.parse(JSON.stringify(pc.c)));
     const fkeys=new Set();fl.forEach(x=>Object.keys(x.c).forEach(k=>fkeys.add(k)));
     for(const k of fkeys){
-      if(!fl.every(x=>k in x.c))continue;
-      const vals=fl.map(x=>x.c[k]);
+      let dv=null;
+      if(!fl.every(x=>k in x.c)){if(!fl.some(x=>x.user&&x.user.diff.includes(k))||(dv=defOf(k))==null)continue;} /* nur im eigenen Profil gesetzt: übrige Filamente mit Standardwert */
+      const vals=fl.map(x=>k in x.c?x.c[k]:dv);
       cfg[k]=isVec(typeOf(k))?vals.map(v=>String(Array.isArray(v)?v[0]:v)):vals[0];
     }
     /* Elegoo-Profile enthalten teils alte Schreibweisen (z. B. zig-zag), die der Slicer beim Laden umschreibt – hier genauso */
@@ -904,8 +1003,9 @@ async function buildOne(){
     let prDiff=[];
     if(orca){for(const [k,v] of Object.entries(cp.c)){if(PROFILE_KEY_SKIP.has(k))continue;cfg[k]=JSON.parse(JSON.stringify(v));prDiff.push(k);}}
     cfg.printer_settings_id=outName;cfg.print_settings_id=cName;cfg.filament_settings_id=mats.slice();
-    cfg.inherits_group=[...Array(M+1).fill(""),orca?cp.inherits:""];
-    cfg.different_settings_to_system=[ds.diff.join(";"),...Array(M).fill(""),prDiff.join(";")];
+    /* Eigene Filamentprofile: erben vom Elegoo-Profil, ihre geänderten Werte stehen in der Liste – so wählt der Slicer sie unverändert aus */
+    cfg.inherits_group=["",...fl.map(x=>x.user?x.user.inherits:""),orca?cp.inherits:""];
+    cfg.different_settings_to_system=[ds.diff.join(";"),...fl.map(x=>x.user?x.user.diff.filter(k=>k in cfg).join(";"):""),prDiff.join(";")];
     cfg.filament_ids=fl.map(x=>x.id||"");
     cfg.filament_colour=slot.slice(0,M).map(c=>c.toUpperCase());
     cfg.filament_multi_colour=cfg.filament_colour.slice();
@@ -969,9 +1069,9 @@ async function buildOne(){
     }
     log("",()=>flushFrom==="Projekt"?tr("Reinigungsmengen aus dem Projekt übernommen","Flush volumes taken from the project"):tr("Reinigungsmengen aus den Spulenfarben berechnet","Flush volumes calculated from the spool colours"));
     map.forEach((t,i)=>{if(inView(i))log("dot",()=>`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`);});
-    const usedSlots=new Set(map.filter((t,f)=>inView(f))),pe=single&&planOf(S.sel);
+    const usedSlots=new Set(map.filter((t,f)=>inView(f))),pe=planOf(S.sel);
     for(let t=0;t<M;t++)if(!usedSlots.has(t)){
-      if(pe&&pe.spool[t]>=0){const c=slot[t].toUpperCase();log("dot",()=>tr(`Slot ${t+1} wird auf dieser Platte nicht gebraucht – die Spule ${c} bleibt einfach stecken`,`Slot ${t+1} is not needed on this plate – spool ${c} simply stays loaded`));}
+      if(pe&&pe.spools[t]){const c=slot[t].toUpperCase();log("dot",()=>tr(`Slot ${t+1} wird auf dieser Platte nicht gebraucht – die Spule ${c} bleibt einfach stecken`,`Slot ${t+1} is not needed on this plate – spool ${c} simply stays loaded`));}
       else log("wa",()=>tr(`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`,`Slot ${t+1} is not used – filled with a grey placeholder so the numbers match`));}
     if(S.layers.some(l=>l.type!=="2"))log("wa",()=>tr("Enthält Pausen oder eigenen G-Code nach Höhe – unverändert übernommen, im Slicer prüfen","Contains pauses or custom G-code by height – kept unchanged, check in the slicer"));
     if((s0.nozzle_diameter||[]).length>1)log("wa",()=>tr("Projekt für einen Drucker mit zwei Düsen (z. B. H2D): alles auf eine Düse gesetzt","Project for a dual-nozzle printer (e.g. H2D): everything set to one nozzle"));
@@ -995,8 +1095,9 @@ function showLog(L,ok){
   if(S.out){
     r.className="result"+(nEr?" has-er":"");
     r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)}${S.out.zip?" · "+pl(S.out.n,"Datei","Dateien","file","files"):""} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):S.out.saved?tr("wird heruntergeladen","downloading"):tr("fertig – zum Speichern auf „Herunterladen“ klicken","ready – click “Download” to save")}</div></div>`;
-    const next=S.sel>=0&&!S.out.zip?S.plates.findIndex((p,i)=>i>S.sel&&!plateEmpty(i)):-1;
-    if(next>0){
+    const ordI=S.plan?S.plan.map(e=>e.i):S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i)),pos=ordI.indexOf(S.sel);
+    const next=S.sel>=0&&!S.out.zip&&pos>=0&&pos<ordI.length-1?ordI[pos+1]:-1;
+    if(next>=0){
       const np=S.plates[next];
       r.insertAdjacentHTML("beforeend",`<button class="btn" id="nextPlate" type="button" style="margin-left:auto;white-space:nowrap">${tr("Weiter mit Platte","Continue with plate")} ${esc(np.id)}</button>`);
       $("#nextPlate").onclick=()=>{S.sel=next;applyView();autoMap();render();renderProfile();invalidate();$("#st2").scrollIntoView({behavior:"smooth",block:"start"});};
@@ -1012,7 +1113,7 @@ function save(){
 }
 
 /* ---------- Ereignisse ---------- */
-$("#target").onchange=()=>{S.target=$("#target").value;store.set("target",S.target);PROF=PROFS[S.target];if(S.settings){S.proc="";slots();renderSlots();renderProfile();}else renderTarget();invalidate();};
+$("#target").onchange=()=>{S.target=$("#target").value;store.set("target",S.target);PROF=PROFS[S.target];$("#filErr").hidden=true;renderFilList();if(S.settings){S.proc="";computePlan();autoMap();render();renderProfile();}else{renderTarget();renderMy();}invalidate();};
 $("#cosmosLoad").onclick=()=>$("#cosmosFile").click();
 $("#cosmos").onchange=()=>{S.cosmos=$("#cosmos").value;store.set("cosmos",S.cosmos);if(S.settings)renderProfile();else renderTarget();invalidate();};
 $("#cosmosFile").onchange=async()=>{
@@ -1028,6 +1129,37 @@ $("#cosmosFile").onchange=async()=>{
     if(S.settings)renderProfile();else renderTarget();invalidate();
     $("#cosmosErr").hidden=true;
   }catch(e){$("#cosmosErr").innerHTML=icon("x")+`<span>${tr("Profil konnte nicht geladen werden","Profile could not be loaded")}: ${esc(e.message||e)}</span>`;$("#cosmosErr").hidden=false;}
+};
+/* Eigene Filamentprofile laden (Benutzerprofile aus Elegoo Slicer bzw. OrcaSlicer, die von einem Elegoo-Filament erben) */
+const FIL_SKIP=new Set(["filament_settings_id","filament_id","compatible_prints","compatible_prints_condition","filament_extruder_variant","filament_self_index","filament_ids"]);
+const FIL_GCODE=new Set(["filament_start_gcode","filament_end_gcode"]); /* eigener G-Code würde beim Öffnen eine Rückfrage auslösen */
+function renderFilList(){
+  const el=$("#filList"),own=userFils();el.hidden=!own.length;if(!own.length)return;
+  el.innerHTML=tr("Eigene Profile: ","Own profiles: ")+own.map(u=>`<span>${esc(u.name)}<button type="button" data-n="${esc(u.name)}" title="${tr("Entfernen","Remove")}" aria-label="${esc(tr("Entfernen","Remove")+": "+u.name)}">✕</button></span>`).join(" · ");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{store.set("userFilaments",store.get("userFilaments",[]).filter(u=>!(u.name===b.dataset.n&&u.target===S.target)));
+    S.mat=S.mat.map((m,t)=>{if(m===b.dataset.n){S.matEdited[t]=false;}return m;});afterFilChange();});
+}
+function afterFilChange(){renderFilList();if(S.settings){computePlan();slots();renderSlots();renderPlateSel();invalidate();}else renderMy();}
+$("#filLoad").onclick=()=>$("#filFile").click();
+$("#filFile").onchange=async()=>{
+  const files=[...$("#filFile").files];$("#filFile").value="";if(!files.length)return;
+  await profReady;const errs=[],notes=[];let list=store.get("userFilaments",[]);
+  for(const f of files){try{
+    const d=JSON.parse(await f.text());
+    if(!d.name)throw new Error(tr("kein Profilname","no profile name"));
+    if(d.type!=="filament"&&!Object.keys(d).some(k=>/^filament_|^nozzle_temperature/.test(k)))throw new Error(tr("kein Filamentprofil","not a filament profile"));
+    if(!d.inherits)throw new Error(tr("erbt von keinem Elegoo-Profil – im Slicer ein Profil auf Basis eines Elegoo-Filaments anlegen","does not inherit from an Elegoo profile – create it in the slicer based on an Elegoo filament"));
+    if(!PROF.filaments[d.inherits])throw new Error(tr(`erbt von „${d.inherits}“ – erwartet wird ein Elegoo-Filament für den Centauri Carbon`,`inherits from “${d.inherits}” – an Elegoo filament for the Centauri Carbon is expected`));
+    if(PROF.filaments[d.name])throw new Error(tr("heißt genau wie ein Elegoo-Profil","has the same name as an Elegoo profile"));
+    const c={};let gc=false;
+    for(const [k,v] of Object.entries(d)){if(PROFILE_KEY_SKIP.has(k)||FIL_SKIP.has(k)||PROF.schema[k]==null)continue;if(FIL_GCODE.has(k)){gc=true;continue;}c[k]=v;}
+    list=list.filter(u=>!(u.name===d.name&&u.target===S.target));list.push({name:d.name,inherits:d.inherits,target:S.target,c});
+    if(gc)notes.push(tr(`${d.name}: eigener Start-/End-G-Code wird nicht übernommen (sonst fragt der Slicer beim Öffnen nach)`,`${d.name}: own start/end G-code is not taken over (the slicer would ask about it when opening)`));
+  }catch(e){errs.push(`${f.name}: ${e.message||e}`);}}
+  store.set("userFilaments",list);
+  const box=$("#filErr");box.hidden=!(errs.length||notes.length);box.className="stat "+(errs.length?"er":"wa");
+  box.innerHTML=errs.length||notes.length?icon(errs.length?"x":"warn")+`<span>${[...errs,...notes].map(esc).join("<br>")}</span>`:"";
+  afterFilChange();
 };
 $("#proc").onchange=()=>{S.proc=$("#proc").value;renderKeep();invalidate();};
 $("#keep").onchange=()=>{S.keep=$("#keep").checked;renderKeep();invalidate();};
@@ -1063,7 +1195,7 @@ const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"Th
   howE:"<li><span>In <b>Elegoo Slicer</b> choose “Open Project” and load the file. Printer, process profile and Elegoo filaments are already set.</span></li><li><span>Check that filament 1 to 4 matches the spools in Canvas slots 1 to 4</span></li><li><span>Slice once and check in the preview that all colours are right</span></li>",
   howO:"<li><span>In <b>OrcaSlicer</b> choose “Open Project”. Your COSMOS printer profile, the process profile and the Elegoo filaments are already set.</span></li><li><span>Filament 1 to 4 is T0 to T3, i.e. Canvas slot 1 to 4. To reorder, start the print from the COSMOS web interface or use “Sync filaments” in Orca.</span></li><li><span>Slice, check the preview and send to the printer via Moonraker</span></li>",
   goAllHint:"The ZIP contains each plate as a separate file. The currently selected plate uses your assignment, all others the automatic one.",
-  src:"Source code on GitHub",relT:"What's new?",bug:"Report a bug",lic:"Licence: AGPL-3.0",disc:"Not an official product of Elegoo or Bambu Lab. All trademarks belong to their owners.",
+  filLoad:"Load own filament profile …",src:"Source code on GitHub",relT:"What's new?",bug:"Report a bug",lic:"Licence: AGPL-3.0",disc:"Not an official product of Elegoo or Bambu Lab. All trademarks belong to their owners.",
   howP:"The slicer shows values taken from the designer in red as changed profile values. The checks in the log safeguard the conversion. Whether your slicer version reads everything the same way only a test slice will show."};
 const I18N_DE={t:{},tt:{},ta:{}};
 function applyLang(){
@@ -1076,13 +1208,14 @@ function applyLang(){
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
   if(b.dataset.lang===LANG)return;
   LANG=b.dataset.lang;store.set("lang",LANG);applyLang();
-  if(S.settings&&!S.busy){fileMeta();render();renderProfile();}else renderTarget();
+  if(S.settings&&!S.busy){fileMeta();renderDesign();render();renderProfile();}else{renderTarget();if(PROF)renderMy();}
+  if(PROF)renderFilList();
   setGo();
   if(S.lastLog&&!$("#logw").hidden)showLog(...S.lastLog);
   if(S.errGet&&!$("#err").hidden)showError(S.errGet);
   $("#cosmosErr").hidden=true;
 });
-applyLang();renderTarget();setGo();
+applyLang();renderTarget();setGo();profReady.then(()=>{renderFilList();renderMy();});
 /* Als App installierbar und offline nutzbar (nur über https bzw. localhost) */
 /* Neue Version veröffentlicht, während die Seite offen ist: Hinweis mit „Neu laden“ (nie mitten in einer Umwandlung neu laden) */
 function showUpdate(){

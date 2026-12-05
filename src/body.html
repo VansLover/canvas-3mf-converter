@@ -53,6 +53,7 @@
       <div><div class="fn" id="fname"></div><div class="fm num" id="fmeta"></div></div>
       <button class="btn ghost" id="change" type="button" data-t="change">Andere Datei</button>
     </div>
+    <div class="design" id="design" hidden></div>
     <div id="err" class="alert" role="alert" hidden></div>
   </div>
 </section>
@@ -63,6 +64,7 @@
     <div class="prow" id="plateRow" hidden style="margin-bottom:16px"><label for="plateSel" data-t="plate">Druckplatte</label><div><select id="plateSel"></select><div class="keep" id="plateHelp" style="margin:4px 0 0"></div></div></div>
     <div class="thumbs" id="plateThumbs" hidden></div>
     <div class="plan" id="plan" hidden></div>
+    <details class="openhint mysp" id="mySp"><summary><svg class="i chev"><use href="#i-chev"/></svg><span id="mySpT"></span></summary><div id="mySpB"></div></details>
     <dl class="facts" id="facts"></dl>
     <div class="grid2">
       <div>
@@ -72,6 +74,8 @@
       <div>
         <p class="lbl" data-t="slotsL">Canvas-Slots – Spulenfarbe und Elegoo-Material</p>
         <div class="slots" id="slots"></div>
+        <div class="ufil"><button class="btn ghost" id="filLoad" type="button" data-t="filLoad">Eigenes Filamentprofil laden …</button><input type="file" id="filFile" accept=".json,application/json" multiple class="sr" tabindex="-1" aria-hidden="true">
+          <div class="keep" id="filList" hidden></div><div class="stat er" id="filErr" hidden></div></div>
       </div>
     </div>
     <div class="layers" id="barw" hidden>

@@ -2,6 +2,14 @@
 
 All notable changes. The version is set in `tools/build.py`; a new version here creates a GitHub release automatically.
 
+## [1.5.0] – 2026-12-05
+
+- New: “My spools” – enter what is loaded in the Canvas right now (colour and material per slot). The spool plan starts from it; project colours that closely match a loaded spool of the same material go into its slot, and the file uses your spool's real colour. For single-plate projects the page shows which spools to swap before printing.
+- New: print order suggestion – for projects with up to 7 plates the converter tries every order and suggests the one with the fewest spool swaps; one click applies it (plan, “Continue with plate” and the ZIP follow the new order).
+- New: own filament profiles – load user filament presets (.json) from Elegoo Slicer or OrcaSlicer that inherit from an Elegoo filament. They appear in the material lists and are embedded so the slicer selects them; own start/end G-code is left out because it would trigger a prompt when opening.
+- New: designer, licence, print notes and model description from the file are shown after opening it.
+- Tests: own filament profile, my spools and print order are part of the automatic tests.
+
 ## [1.4.0] – 2026-12-05
 
 - New: guide “Let the file open directly in the slicer”, matching the chosen slicer, your browser and operating system. After a one-time setup, “Convert and download” opens the file straight in Elegoo Slicer or OrcaSlicer.

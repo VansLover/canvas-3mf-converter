@@ -12,6 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIX = os.path.join(HERE, 'fixtures')
 COSMOS = os.path.join(HERE, 'cosmos_profile.json')
+USER_FILAMENT = os.path.join(HERE, 'user_profiles', 'test_filament.json')
+MY_SPOOLS = '[{"c":"#e2533c","m":"Elegoo PLA @ECC"},null,{"c":"#ffffff","m":"Elegoo PLA @ECC"},null]' 
 EXPECT_LOAD_ERROR = {'flowrate-test-pass1.3mf'}  # geometry only, no Bambu project data
 GERMAN = re.compile(r'[äöüÄÖÜß]|\b(Platte|Datei|keine|nicht|wird|Farbe|Farben|und|oder|mit|Drucker|Höhe|Ende|bemalt|belegt)\b')
 
@@ -23,11 +25,17 @@ args = ap.parse_args()
 SRC = {'elegoo': args.elegoo_src, 'orca': args.orca_src}
 
 failures = []
+own_used = [0]
+def count_own(path):
+    try:
+        import json as _j
+        if 'Test PLA Canvas' in _j.loads(zipfile.ZipFile(path).read('Metadata/project_settings.config'))['filament_settings_id']: own_used[0] += 1
+    except Exception: pass
 def fail(msg):
     failures.append(msg); print('  FAIL', msg)
 
 def verify(path, target):
-    env = dict(os.environ, TARGET=target, SLICER_SRC=SRC[target])
+    env = dict(os.environ, TARGET=target, SLICER_SRC=SRC[target], USERFILAMENTS=USER_FILAMENT)
     if target == 'orca': env['USERPRINTER'] = COSMOS
     r = subprocess.run([sys.executable, os.path.join(HERE, 'verify.py'), path], capture_output=True, text=True, env=env)
     head = (r.stdout.splitlines() or ['(no output)'])[0]
@@ -74,6 +82,12 @@ async def run():
                     r = await page.evaluate('fetch("https://example.com/",{method:"POST",body:"x"}).then(()=>"sent",()=>"blocked")')
                     if r != 'blocked': fail('Content-Security-Policy does not block outgoing requests')
                     await page.wait_for_timeout(300); errors.clear()
+                # own filament profile (used in slot 2 of every project) and, for the multi-plate project in the
+                # second run, "my spools" plus the suggested print order
+                await page.set_input_files('#filFile', USER_FILAMENT)
+                if not await page.evaluate('$("#filErr").hidden||$("#filErr").classList.contains("wa")'): fail(f'{name}: own filament import failed: ' + await page.inner_text('#filErr'))
+                if target == 'orca' and name == 'synthetic_multiplate.3mf':
+                    await page.evaluate(f'store.set("mySpools",{MY_SPOOLS})')
                 await page.set_input_files('#file', os.path.join(FIX, name))
                 await wait_js(page, '!S.busy')
                 if name in EXPECT_LOAD_ERROR:
@@ -89,11 +103,19 @@ async def run():
                         document.querySelectorAll("option").forEach(e=>o.push(e.textContent));return o;})()''')
                     left = [t for t in texts if GERMAN.search(t) and not re.search(r'Objekt|Bambu|Elegoo|Generic', t)]
                     if left: fail(f'{name}: German text in English mode: {left[:5]}')
+                if await page.evaluate('!!$("#ordApply")'):
+                    await page.click('#ordApply'); print(f'  ok   {name}: print order applied: ' + await page.evaluate('JSON.stringify(S.order)'))
+                if target == 'orca' and name == 'synthetic_multiplate.3mf' and not await page.evaluate('!!(S.plan&&S.plan[0].spools.some(x=>x&&x.mine))'):
+                    fail(f'{name}: my spools not used in the spool plan')
+                async def own_filament():  # slot 2 uses the own profile
+                    if await page.evaluate('$("#slots select.mat[data-t=\'1\']")!==null'):
+                        await page.select_option('#slots select.mat[data-t="1"]', 'Test PLA Canvas')
                 plates = [None]
                 if not await page.evaluate('$("#plateRow").hidden'):
                     plates = await page.evaluate('[...document.querySelectorAll("#plateSel option")].filter(o=>!o.disabled).map(o=>o.value)')
                 for v in plates:
                     if v is not None: await page.select_option('#plateSel', v)
+                    await own_filament()
                     await page.click('#go')
                     await page.wait_for_selector('#result:not([hidden])')
                     summary = await page.inner_text('#logsum')
@@ -103,7 +125,7 @@ async def run():
                         await page.click('#go')
                     d = await dl.value
                     out = os.path.join(tmp, f'{target}_{d.suggested_filename}'); await d.save_as(out)
-                    ok, info = verify(out, target); n += 1
+                    ok, info = verify(out, target); n += 1; count_own(out)
                     if 'error' in summary.lower() or 'fehler' in summary.lower(): ok, info = False, summary + '\n' + await page.inner_text('#log')
                     print(f'  {"ok  " if ok else "FAIL"} {name} plate {v if v is not None else "-"}: {summary} | {info.splitlines()[0]}')
                     if not ok: fail(f'{name} plate {v} ({target}):\n{info}')
@@ -139,7 +161,8 @@ async def run():
                 await page.close()
         await b.close()
     srv.shutdown()
-    print(f'\n{n} converted files checked, {len(failures)} failure(s)')
+    if not own_used[0]: fail('own filament profile was not used in any converted file')
+    print(f'\n{n} converted files checked ({own_used[0]} with an own filament profile), {len(failures)} failure(s)')
     for f in failures: print('\n' + f)
     sys.exit(1 if failures else 0)
 

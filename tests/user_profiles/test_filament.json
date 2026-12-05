@@ -1,0 +1,12 @@
+{
+    "filament_flow_ratio": ["0.97"],
+    "filament_settings_id": ["Test PLA Canvas"],
+    "filament_start_gcode": ["; my own start gcode"],
+    "from": "User",
+    "inherits": "Elegoo PLA @ECC",
+    "is_custom_defined": "0",
+    "name": "Test PLA Canvas",
+    "nozzle_temperature": ["215"],
+    "nozzle_temperature_initial_layer": ["220"],
+    "version": "1.5.3.5"
+}

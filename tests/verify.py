@@ -155,6 +155,25 @@ if len(cfg.get('flush_volumes_matrix',[]))!=M*M:P('flush matrix Größe falsch')
 # 3) Profile
 pn=cfg['printer_settings_id'];cn=cfg['print_settings_id'];fns=cfg['filament_settings_id']
 def sysname(n): return n if n in SYSTEM else RENAMED.get(n)
+# Eigene Filamentprofile (USERFILAMENTS=Pfade, getrennt mit os.pathsep): müssen von einem Elegoo-Systemprofil erben
+UF={}
+for f in [x for x in os.environ.get('USERFILAMENTS','').split(os.pathsep) if x]:
+    d=json.load(open(f,encoding='utf-8'));UF[d['name']]=d
+ig_all=cfg.get('inherits_group',[]);ds_all=cfg['different_settings_to_system']
+FSKIP={'name','from','inherits','version','setting_id','base_id','user_id','updated_time','instantiation','is_custom_defined','type','compatible_printers','compatible_printers_condition','compatible_prints','compatible_prints_condition','filament_settings_id','filament_id','filament_extruder_variant','filament_self_index','filament_ids','filament_start_gcode','filament_end_gcode','print_host'}
+for t,n in enumerate(fns):
+    if n not in UF:
+        if len(ig_all)>t+1 and ig_all[t+1]:P(f'Filament {n}: inherits_group gesetzt, aber kein eigenes Profil')
+        continue
+    u=UF[n];par=ig_all[t+1] if len(ig_all)>t+1 else ''
+    if par!=u['inherits'] or not sysname(par):P(f'Eigenes Filament {n}: erbt nicht von {u["inherits"]!r} (Datei: {par!r})')
+    want={k for k in u if k not in FSKIP and k in defs}
+    got={x for x in ds_all[t+1].split(';') if x}
+    if got!=want:P(f'Eigenes Filament {n}: geänderte Werte {sorted(got^want)}')
+    for k in want:
+        v=cfg.get(k);uv=u[k];uv0=uv[0] if isinstance(uv,list) else uv
+        cv=v[t] if isinstance(v,list) else v
+        if str(cv)!=str(uv0):P(f'Eigenes Filament {n}: {k}={cv!r} statt {uv0!r}')
 ppar=pn
 if TARGET=='orca':
     ig=cfg.get('inherits_group',[])
@@ -172,16 +191,17 @@ if TARGET=='orca':
     for k in ('machine_start_gcode','machine_end_gcode'):
         if re.search(r'\bM729\b|\bM8213\b',str(cfg.get(k))):P('Alte Elegoo-Befehle im G-Code -> COSMOS Not-Stopp')
     for n in [cn,*fns]:
-        if not sysname(n):P('Kein Systemprofil: '+n)
+        if n not in UF and not sysname(n):P('Kein Systemprofil: '+n)
 else:
     for n in [pn,cn,*fns]:
-        if not sysname(n):P('Kein Systemprofil: '+n)
-    if any(cfg.get('inherits_group',[])):P('inherits_group nicht leer -> Werte würden vom geerbten Profil überschrieben')
+        if n not in UF and not sysname(n):P('Kein Systemprofil: '+n)
+    if ig_all[0] or ig_all[-1]:P('inherits_group nicht leer -> Werte würden vom geerbten Profil überschrieben')
 if sysname(cn) and ppar in by and ppar not in res(cn).get('compatible_printers',[]):P('Druckprofil nicht kompatibel')
 for n in fns:
-    if sysname(n) and n in by and ppar not in res(n).get('compatible_printers',[]):P('Filament nicht kompatibel: '+n)
+    nn=UF[n]['inherits'] if n in UF else n
+    if sysname(nn) and nn in by and ppar not in res(nn).get('compatible_printers',[]):P('Filament nicht kompatibel: '+n)
 dlist=[x for x in cfg['different_settings_to_system'][0].split(';') if x]
-if any(cfg['different_settings_to_system'][1:-1]) or (TARGET=='elegoo' and cfg['different_settings_to_system'][-1]):P('Filament/Drucker als geändert markiert')
+if any(x for t,x in enumerate(ds_all[1:-1]) if fns[t] not in UF) or (TARGET=='elegoo' and ds_all[-1]):P('Filament/Drucker als geändert markiert')
 gk={'machine_start_gcode','machine_end_gcode','change_filament_gcode','layer_change_gcode','before_layer_change_gcode','filament_start_gcode','filament_end_gcode'}
 if gk&set(dlist):P('G-Code als geändert markiert -> Dialog "Modified G-code"')
 for x in cfg['different_settings_to_system'][1:1+M]:

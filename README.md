@@ -13,6 +13,9 @@ Available in English and German (switch at the top right).
 - **Maps colours to the 4 Canvas slots:** Painting, colour changes by height and part colours are preserved. If a project has more than 4 colours, similar colours are merged. You can change the assignment by hand.
 - **Plate by plate:** Multi-plate projects with more than 4 colours in total are converted one plate at a time, each with its own slot assignment. Plates are shown with their preview images.
 - **All plates as ZIP:** One click converts every plate into its own file and downloads them together.
+- **My spools and print order:** Enter what is loaded in the Canvas right now and the plan starts from it. For multi-plate projects the converter suggests the print order with the fewest spool swaps.
+- **Own filament profiles:** Load your own filament presets from Elegoo Slicer or OrcaSlicer and pick them per slot.
+- **Designer info:** Title, designer, licence and print notes from the file are shown, so nothing gets lost.
 - **Spool plan:** Across plates, each spool stays in the same slot wherever possible, so you swap as few spools as possible. The plan shows which spool to load or swap before each plate, and comes as a text file in the ZIP.
 - **Ready for the slicer:** Printer, process profile and Elegoo filament profiles are already selected in the file. The layer height and the settings the designer changed (walls, infill, supports, brim …) are carried over.
 - **No Bambu dialogs:** The file opens as a regular project, without “Load Whole File / Load Model Only”, version warnings or value substitutions.
