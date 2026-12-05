@@ -826,8 +826,8 @@ function setGo(){
     tgt.innerHTML=spin+"<span>"+(S.busyKind==="all"&&S.progress?tr(`Platte ${S.progress[0]} von ${S.progress[1]} …`,`Plate ${S.progress[0]} of ${S.progress[1]} …`):tr("Wird umgewandelt …","Converting …"))+"</span>";return;}
   b.disabled=a.disabled=!S.file;b.removeAttribute("aria-busy");a.removeAttribute("aria-busy");
   const zipOut=S.out&&S.out.zip;
-  a.innerHTML=icon("zip")+"<span>"+(zipOut?(S.outErr?tr("ZIP trotzdem herunterladen","Download ZIP anyway"):tr("ZIP erneut herunterladen","Download ZIP again")):tr(`Alle ${nz} Platten als ZIP`,`All ${nz} plates as ZIP`))+"</span>";
-  b.innerHTML=S.out&&!zipOut?icon("dl")+"<span>"+(S.outErr?tr("Trotzdem herunterladen","Download anyway"):tr("Erneut herunterladen","Download again"))+"</span>":icon("dl")+"<span>"+tr("Umwandeln und herunterladen","Convert and download")+"</span>";
+  a.innerHTML=icon("zip")+"<span>"+(zipOut?(S.outErr?tr("ZIP trotzdem herunterladen","Download ZIP anyway"):S.out.saved?tr("ZIP erneut herunterladen","Download ZIP again"):tr("ZIP herunterladen","Download ZIP")):tr(`Alle ${nz} Platten als ZIP`,`All ${nz} plates as ZIP`))+"</span>";
+  b.innerHTML=S.out&&!zipOut?icon("dl")+"<span>"+(S.outErr?tr("Trotzdem herunterladen","Download anyway"):S.out.saved?tr("Erneut herunterladen","Download again"):tr("Herunterladen","Download"))+"</span>":icon("dl")+"<span>"+tr("Umwandeln und herunterladen","Convert and download")+"</span>";
 }
 const mb=n=>n>=1048576?de(n/1048576,1)+" MB":de(Math.max(1,Math.round(n/1024)))+" KB";
 function showError(get){
@@ -1052,19 +1052,22 @@ function renderKeep(){
 const lock=on=>{S.busy=on;["#st1","#st2","#profBox"].forEach(x=>$(x).inert=on);setGo();};
 async function convert(){
   if(S.busy||!S.file)return;
-  if(S.out&&S.blob&&!S.out.zip){save();return;}
+  if(S.out&&S.blob&&!S.out.zip){save();setGo();return;}
   S.busyKind="one";lock(true);
   const r=await buildOne();
   S.blob=r.blob;S.out=r.out;S.outErr=!r.ok;
   lock(false);
-  S.lastLog=[r.L,r.ok];showLog(r.L,r.ok);setGo();setStep();
-  if(S.out&&r.ok)save();
+  S.lastLog=[r.L,r.ok];
+  if(S.out&&r.ok&&canAutoSave())save();
+  showLog(r.L,r.ok);setGo();setStep();
 }
+/* Browser erlauben Downloads nur kurz nach einem Klick. Dauert die Umwandlung länger, erst auf den nächsten Klick herunterladen. */
+const canAutoSave=()=>!navigator.userActivation||navigator.userActivation.isActive;
 /* Alle Platten nacheinander einzeln umwandeln (je Platte automatische Zuordnung, die gerade gewählte Platte mit der eigenen) und als ZIP herunterladen */
 const platesToZip=()=>S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));
 async function convertAll(){
   if(S.busy||!S.file)return;
-  if(S.out&&S.blob&&S.out.zip){save();return;}
+  if(S.out&&S.blob&&S.out.zip){save();setGo();return;}
   const idx=platesToZip();if(idx.length<2)return;
   const keep={sel:S.sel,map:S.map.slice(),slot:S.slot.slice(),mat:S.mat.slice(),edited:S.edited.slice(),matEdited:S.matEdited.slice(),proc:S.proc};
   const restore=()=>{Object.assign(S,{sel:keep.sel,map:keep.map.slice(),slot:keep.slot.slice(),mat:keep.mat.slice(),edited:keep.edited.slice(),matEdited:keep.matEdited.slice(),proc:keep.proc});applyView();};
@@ -1085,8 +1088,9 @@ async function convertAll(){
     S.blob=zb;S.out={size:zb.size,file:S.name+tr("_canvas_alle-platten.zip","_canvas_all-plates.zip"),zip:true,n:idx.length};S.outErr=!allOk;
   }catch(e){const msg=e&&e.message||e;L.push(["er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg]);S.out=null;S.blob=null;allOk=false;}
   restore();S.progress=null;lock(false);
-  S.lastLog=[L,allOk];showLog(L,allOk);setGo();setStep();
-  if(S.out&&allOk)save();
+  S.lastLog=[L,allOk];
+  if(S.out&&allOk&&canAutoSave())save();
+  showLog(L,allOk);setGo();setStep();
 }
 async function buildOne(){
   const L=[];const log=(c,t)=>L.push([c,t]);
@@ -1356,7 +1360,7 @@ function showLog(L,ok){
   const r=$("#result");
   if(S.out){
     r.className="result"+(nEr?" has-er":"");
-    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)}${S.out.zip?" · "+pl(S.out.n,"Datei","Dateien","file","files"):""} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):tr("wird heruntergeladen","downloading")}</div></div>`;
+    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)}${S.out.zip?" · "+pl(S.out.n,"Datei","Dateien","file","files"):""} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):S.out.saved?tr("wird heruntergeladen","downloading"):tr("fertig – zum Speichern auf „Herunterladen“ klicken","ready – click “Download” to save")}</div></div>`;
     const next=S.sel>=0&&!S.out.zip?S.plates.findIndex((p,i)=>i>S.sel&&!plateEmpty(i)):-1;
     if(next>0){
       const np=S.plates[next];
@@ -1368,6 +1372,7 @@ function showLog(L,ok){
 }
 function save(){
   if(!S.blob)return;
+  if(!S.out.saved){S.out.saved=true;if(S.lastLog&&!$("#result").hidden)showLog(...S.lastLog);}
   const u=URL.createObjectURL(S.blob),a=document.createElement("a");
   a.href=u;a.download=S.out.file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
 }

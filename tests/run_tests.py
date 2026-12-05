@@ -97,7 +97,9 @@ async def run():
                     print(f'  {"ok  " if ok else "FAIL"} {name} plate {v if v is not None else "-"}: {summary} | {info.splitlines()[0]}')
                     if not ok: fail(f'{name} plate {v} ({target}):\n{info}')
                 if not await page.evaluate('$("#goAll").hidden'):
-                    async with page.expect_download(timeout=120000) as dl:
+                    await page.click('#goAll')  # builds the ZIP (the browser may or may not allow the automatic download)
+                    await page.wait_for_function('!S.busy&&S.out&&S.out.zip', timeout=180000)
+                    async with page.expect_download() as dl:
                         await page.click('#goAll')
                     d = await dl.value
                     data = open(await d.path(), 'rb').read()
