@@ -11,7 +11,8 @@ Available in English and German (switch at the top right).
 ## What it does
 
 - **Maps colours to the 4 Canvas slots:** Painting, colour changes by height and part colours are preserved. If a project has more than 4 colours, similar colours are merged. You can change the assignment by hand.
-- **Plate by plate:** Multi-plate projects with more than 4 colours in total are converted one plate at a time, each with its own slot assignment.
+- **Plate by plate:** Multi-plate projects with more than 4 colours in total are converted one plate at a time, each with its own slot assignment. Plates are shown with their preview images.
+- **All plates as ZIP:** One click converts every plate into its own file and downloads them together.
 - **Ready for the slicer:** Printer, process profile and Elegoo filament profiles are already selected in the file. The layer height and the settings the designer changed (walls, infill, supports, brim …) are carried over.
 - **No Bambu dialogs:** The file opens as a regular project, without “Load Whole File / Load Model Only”, version warnings or value substitutions.
 - **Two targets:**
@@ -27,7 +28,9 @@ Available in English and German (switch at the top right).
 3. Choose your slicer and click **Convert and download**.
 4. In the slicer use **Open Project**, check that filaments 1–4 match Canvas slots 1–4, then slice.
 
-The page runs entirely in your browser; your file never leaves your computer. You can also download `index.html` and open it locally with a double-click.
+The page runs entirely in your browser; your file never leaves your computer.
+
+**Install as an app:** In Chrome or Edge, click the install icon in the address bar (or menu → “Install app”). The converter then opens in its own window and also works offline. Alternatively, download `index.html` and open it locally with a double-click.
 
 ## Supported
 
@@ -42,6 +45,21 @@ The page runs entirely in your browser; your file never leaves your computer. Yo
 - With COSMOS, filaments 1–4 are always T0–T3. To reorder them, use the COSMOS web interface.
 - HueForge reliefs sometimes trigger a “floating regions” warning in the slicer. For these models it is usually a false alarm, so don't enable supports.
 
+## Reporting problems
+
+Please use [Issues](https://github.com/VansLover/canvas-3mf-converter/issues/new/choose). The form asks for the details needed to reproduce the problem. English or German is fine.
+
+## Tests
+
+Every change is checked automatically ([Tests workflow](.github/workflows/tests.yml)): a headless browser converts all files in [`tests/fixtures`](tests/fixtures) for both slicers, plate by plate, all plates together and as ZIP, and [`tests/verify.py`](tests/verify.py) checks each result against the loading logic of ElegooSlicer and OrcaSlicer (option definitions and Elegoo profiles taken from their source code). The test files are Bambu Studio calibration projects and a synthetic multi-plate project made by [`tests/make_fixtures.py`](tests/make_fixtures.py).
+
+Run locally:
+
+```
+pip install playwright && python -m playwright install chromium
+python tests/run_tests.py --elegoo-src PATH/TO/ElegooSlicer --orca-src PATH/TO/OrcaSlicer
+```
+
 ## Licence and credits
 
 This project is licensed under the **GNU Affero General Public License v3.0** (see [LICENSE](LICENSE)).
@@ -50,5 +68,6 @@ It contains:
 - Profile data (printer, process, filament) and option lists from [ElegooSlicer](https://github.com/ELEGOO-3D/ElegooSlicer) and [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer), both AGPL-3.0
 - [JSZip](https://github.com/Stuk/jszip) (MIT) with [pako](https://github.com/nodeca/pako) (MIT)
 - Start, end and tool-change G-code from the COSMOS profile by [OpenCentauri](https://github.com/OpenCentauri)
+- Test files: calibration projects from [Bambu Studio](https://github.com/bambulab/BambuStudio) (AGPL-3.0)
 
 This is not an official product of Elegoo or Bambu Lab. Elegoo, Centauri Carbon and Canvas are trademarks of Elegoo; Bambu Lab, Bambu Studio and MakerWorld are trademarks of Bambu Lab. The names are used only to describe compatibility.

@@ -1,0 +1,120 @@
+"""End-to-end tests: opens index.html in a headless browser, converts every test file for both slicers
+(each plate on its own, all plates together, and all plates as ZIP) and checks each result with verify.py.
+
+Needs: pip install playwright && python -m playwright install chromium
+       checkouts of ElegooSlicer and OrcaSlicer (only src/libslic3r/PrintConfig.cpp and resources/profiles/Elegoo*)
+Usage: python3 tests/run_tests.py --elegoo-src PATH --orca-src PATH [--chrome PATH]
+"""
+import argparse, asyncio, functools, http.server, io, os, re, socketserver, subprocess, sys, tempfile, threading, zipfile
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+FIX = os.path.join(HERE, 'fixtures')
+COSMOS = os.path.join(HERE, 'cosmos_profile.json')
+EXPECT_LOAD_ERROR = {'flowrate-test-pass1.3mf'}  # geometry only, no Bambu project data
+GERMAN = re.compile(r'[äöüÄÖÜß]|\b(Platte|Datei|keine|nicht|wird|Farbe|Farben|und|oder|mit|Drucker|Höhe|Ende|bemalt|belegt)\b')
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--elegoo-src', required=True)
+ap.add_argument('--orca-src', required=True)
+ap.add_argument('--chrome', default=None, help='use an installed Chrome instead of Playwright\'s Chromium')
+args = ap.parse_args()
+SRC = {'elegoo': args.elegoo_src, 'orca': args.orca_src}
+
+failures = []
+def fail(msg):
+    failures.append(msg); print('  FAIL', msg)
+
+def verify(path, target):
+    env = dict(os.environ, TARGET=target, SLICER_SRC=SRC[target])
+    if target == 'orca': env['USERPRINTER'] = COSMOS
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'verify.py'), path], capture_output=True, text=True, env=env)
+    head = (r.stdout.splitlines() or ['(no output)'])[0]
+    if r.returncode != 0:
+        return False, r.stdout + r.stderr
+    return True, head
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    handler = functools.partial(Quiet, directory=ROOT)
+    srv = socketserver.TCPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+
+async def run():
+    srv, url = serve()
+    tmp = tempfile.mkdtemp()
+    n = 0
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=args.chrome) if args.chrome else await p.chromium.launch()
+        for target, lang in (('elegoo', 'en'), ('orca', 'de')):
+            print(f'== {target} ({lang})')
+            for name in sorted(os.listdir(FIX)):
+                if not name.endswith('.3mf'): continue
+                page = await b.new_page(viewport={'width': 1100, 'height': 900}, accept_downloads=True)
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+                await page.goto(url)
+                await page.evaluate(f'localStorage.clear();localStorage.setItem("c3mf.lang",JSON.stringify("{lang}"));localStorage.setItem("c3mf.target",JSON.stringify("{target}"))')
+                await page.reload()
+                if target == 'orca':  # import the COSMOS printer profile like a user would
+                    await page.set_input_files('#cosmosFile', COSMOS)
+                    if not await page.evaluate('$("#cosmosErr").hidden'): fail(f'{name}: COSMOS profile import failed')
+                await page.set_input_files('#file', os.path.join(FIX, name))
+                await page.wait_for_function('!S.busy')
+                if name in EXPECT_LOAD_ERROR:
+                    ok = not await page.evaluate('$("#err").hidden')
+                    print(f'  {"ok  " if ok else "FAIL"} {name}: load error shown as expected')
+                    if not ok: fail(f'{name}: expected a load error')
+                    await page.close(); continue
+                if await page.evaluate('$("#st2").classList.contains("off")'):
+                    fail(f'{name}: did not load: ' + await page.inner_text('#err')); await page.close(); continue
+                if lang == 'en':
+                    texts = await page.evaluate('''(()=>{const o=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;
+                        while(x=w.nextNode()){if(x.parentElement.closest("[hidden],script,style,svg"))continue;if(x.textContent.trim())o.push(x.textContent.trim());}
+                        document.querySelectorAll("option").forEach(e=>o.push(e.textContent));return o;})()''')
+                    left = [t for t in texts if GERMAN.search(t) and not re.search(r'Objekt|Bambu|Elegoo|Generic', t)]
+                    if left: fail(f'{name}: German text in English mode: {left[:5]}')
+                plates = [None]
+                if not await page.evaluate('$("#plateRow").hidden'):
+                    plates = await page.evaluate('[...document.querySelectorAll("#plateSel option")].filter(o=>!o.disabled).map(o=>o.value)')
+                for v in plates:
+                    if v is not None: await page.select_option('#plateSel', v)
+                    await page.click('#go')
+                    await page.wait_for_selector('#result:not([hidden])')
+                    summary = await page.inner_text('#logsum')
+                    if not await page.is_enabled('#go'):
+                        fail(f'{name} plate {v}: no download'); continue
+                    async with page.expect_download() as dl:
+                        await page.click('#go')
+                    d = await dl.value
+                    out = os.path.join(tmp, f'{target}_{d.suggested_filename}'); await d.save_as(out)
+                    ok, info = verify(out, target); n += 1
+                    if 'error' in summary.lower() or 'fehler' in summary.lower(): ok, info = False, summary + '\n' + await page.inner_text('#log')
+                    print(f'  {"ok  " if ok else "FAIL"} {name} plate {v if v is not None else "-"}: {summary} | {info.splitlines()[0]}')
+                    if not ok: fail(f'{name} plate {v} ({target}):\n{info}')
+                if not await page.evaluate('$("#goAll").hidden'):
+                    async with page.expect_download(timeout=120000) as dl:
+                        await page.click('#goAll')
+                    d = await dl.value
+                    data = open(await d.path(), 'rb').read()
+                    z = zipfile.ZipFile(io.BytesIO(data))
+                    expect = await page.evaluate('platesToZip().length')
+                    if len(z.namelist()) != expect: fail(f'{name}: ZIP has {len(z.namelist())} files, expected {expect}')
+                    for inner in z.namelist():
+                        out = os.path.join(tmp, f'{target}_zip_{inner}'); open(out, 'wb').write(z.read(inner))
+                        ok, info = verify(out, target); n += 1
+                        print(f'  {"ok  " if ok else "FAIL"} {name} ZIP/{inner}: {info.splitlines()[0]}')
+                        if not ok: fail(f'{name} ZIP/{inner} ({target}):\n{info}')
+                if errors: fail(f'{name}: browser errors: {errors}')
+                await page.close()
+        await b.close()
+    srv.shutdown()
+    print(f'\n{n} converted files checked, {len(failures)} failure(s)')
+    for f in failures: print('\n' + f)
+    sys.exit(1 if failures else 0)
+
+asyncio.run(run())

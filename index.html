@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='1' y='7' width='42' height='15' rx='3' fill='%230d0e10' stroke='%233a3e44'/%3E%3Ccircle cx='22' cy='14.5' r='2' fill='%233fd47e'/%3E%3Crect x='2' y='22' width='40' height='6' rx='1' fill='%232a2d31'/%3E%3Cg stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 29v9' stroke='%23e2533c'/%3E%3Cpath d='M17 29v9' stroke='%23f2c230'/%3E%3Cpath d='M27 29v9' stroke='%232f8f5b'/%3E%3Cpath d='M35 29v9' stroke='%232f6fbe'/%3E%3C/g%3E%3C/svg%3E">
 <title>Canvas 3MF-Konverter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="description" content="Convert multicolor Bambu Lab 3MF projects for the Elegoo Centauri Carbon with Canvas · Mehrfarbige Bambu-3MF-Projekte für den Centauri Carbon mit Canvas umwandeln">
 <script>/*!
 
@@ -324,6 +327,26 @@ details.log{background:#101113;border-color:var(--frame)}
 .lang button+button{border-left:1px solid var(--frame)}
 .lang button[aria-pressed="true"]{background:rgb(63 212 126/.14);color:var(--ac)}
 .lang button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+/* ZIP-Protokoll, Plattenvorschau, Fußzeile */
+.loglist li.hok,.loglist li.her{font-weight:600;color:var(--tx);margin-top:6px}
+.loglist li.hok svg.i{color:var(--ok)}.loglist li.her,.loglist li.her svg.i{color:var(--er)}
+.loglist li.in{margin-left:22px}
+.actions #goAll{flex:0 1 auto}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.thumb{all:unset;box-sizing:border-box;cursor:pointer;width:92px;border:1px solid var(--frame2);border-radius:8px;background:#0d0e10;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .15s ease}
+.thumb img{width:82px;height:82px;object-fit:contain;display:block}
+.thumb span{font-size:11px;color:var(--mu);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
+.thumb:hover{border-color:var(--line2)}
+.thumb[aria-pressed="true"]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.thumb[aria-pressed="true"] span{color:var(--ac)}
+.thumb:disabled{opacity:.35;cursor:default}
+.thumb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.foot{max-width:840px;margin:28px auto 0;padding:16px 24px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mu);font-size:12px}
+.foot-row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.foot a{color:var(--tx2);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.foot a:hover{color:var(--ac)}
+.foot svg.i{width:14px;height:14px}
+.foot p{margin:8px 0 0}
 </style>
 
 </head>
@@ -338,6 +361,8 @@ details.log{background:#101113;border-color:var(--frame)}
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 6h1M10 9h1M10 12h1M10 15h1"/><rect x="9" y="17" width="3" height="3" rx=".5"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
 </svg>
 
@@ -387,6 +412,7 @@ details.log{background:#101113;border-color:var(--frame)}
   <div class="sh"><span class="sn"><span>2</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t2" data-t="t2">Farben und Material zuordnen</h2><span class="sm num" id="m2"></span></div>
   <div class="body">
     <div class="prow" id="plateRow" hidden style="margin-bottom:16px"><label for="plateSel" data-t="plate">Druckplatte</label><div><select id="plateSel"></select><div class="keep" id="plateHelp" style="margin:4px 0 0"></div></div></div>
+    <div class="thumbs" id="plateThumbs" hidden></div>
     <dl class="facts" id="facts"></dl>
     <div class="grid2">
       <div>
@@ -426,7 +452,8 @@ details.log{background:#101113;border-color:var(--frame)}
     <div id="bedinfo" style="margin-top:12px" aria-live="polite"></div>
     <div id="result" class="result" hidden aria-live="polite"></div>
     <details class="log" id="logw" hidden><summary><svg class="i chev"><use href="#i-chev"/></svg><span id="logsum"></span></summary><ul class="loglist" id="log"></ul></details>
-    <div class="export-bar" style="margin-top:16px"><div class="actions"><button class="btn p lg" id="go" type="button"><svg class="i"><use href="#i-dl"/></svg><span>Umwandeln und herunterladen</span></button></div></div>
+    <div class="export-bar" style="margin-top:16px"><div class="actions"><button class="btn p lg" id="go" type="button"><svg class="i"><use href="#i-dl"/></svg><span>Umwandeln und herunterladen</span></button><button class="btn lg" id="goAll" type="button" hidden></button></div>
+      <p class="keep" id="goAllHint" hidden data-t="goAllHint" style="margin:8px 0 0">Die ZIP enthält jede Platte als eigene Datei. Die gerade gewählte Platte nutzt deine Zuordnung, alle anderen die automatische.</p></div>
   </div>
 </section>
 </div>
@@ -446,6 +473,10 @@ details.log{background:#101113;border-color:var(--frame)}
   <p data-t="howP">Vom Designer übernommene Werte zeigt der Slicer rot als geänderte Profilwerte an. Die Prüfungen im Protokoll sichern die Umwandlung ab. Ob deine Slicer-Version alles genauso liest, zeigt erst ein Probeslicing.</p>
 </section>
 </main>
+<footer class="foot">
+  <div class="foot-row"><span class="mono">v1.1.0</span><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
+  <p data-t="disc">Kein offizielles Produkt von Elegoo oder Bambu Lab. Alle Marken gehören ihren Inhabern.</p>
+</footer>
 
 <script>
 "use strict";
@@ -788,10 +819,15 @@ function invalidate(){
   setGo();setStep();
 }
 function setGo(){
-  const b=$("#go");
-  if(S.busy){b.disabled=true;b.setAttribute("aria-busy","true");b.innerHTML='<span class="spin" aria-hidden="true"></span><span>'+tr("Wird umgewandelt …","Converting …")+'</span>';return;}
-  b.disabled=!S.file;b.removeAttribute("aria-busy");
-  b.innerHTML=S.out?icon("dl")+"<span>"+(S.outErr?tr("Trotzdem herunterladen","Download anyway"):tr("Erneut herunterladen","Download again"))+"</span>":icon("dl")+"<span>"+tr("Umwandeln und herunterladen","Convert and download")+"</span>";
+  const b=$("#go"),a=$("#goAll"),spin='<span class="spin" aria-hidden="true"></span>';
+  const nz=S.settings?platesToZip().length:0;a.hidden=nz<2;$("#goAllHint").hidden=nz<2;
+  if(S.busy){b.disabled=a.disabled=true;
+    const tgt=S.busyKind==="all"?a:b;tgt.setAttribute("aria-busy","true");
+    tgt.innerHTML=spin+"<span>"+(S.busyKind==="all"&&S.progress?tr(`Platte ${S.progress[0]} von ${S.progress[1]} …`,`Plate ${S.progress[0]} of ${S.progress[1]} …`):tr("Wird umgewandelt …","Converting …"))+"</span>";return;}
+  b.disabled=a.disabled=!S.file;b.removeAttribute("aria-busy");a.removeAttribute("aria-busy");
+  const zipOut=S.out&&S.out.zip;
+  a.innerHTML=icon("zip")+"<span>"+(zipOut?(S.outErr?tr("ZIP trotzdem herunterladen","Download ZIP anyway"):tr("ZIP erneut herunterladen","Download ZIP again")):tr(`Alle ${nz} Platten als ZIP`,`All ${nz} plates as ZIP`))+"</span>";
+  b.innerHTML=S.out&&!zipOut?icon("dl")+"<span>"+(S.outErr?tr("Trotzdem herunterladen","Download anyway"):tr("Erneut herunterladen","Download again"))+"</span>":icon("dl")+"<span>"+tr("Umwandeln und herunterladen","Convert and download")+"</span>";
 }
 const mb=n=>n>=1048576?de(n/1048576,1)+" MB":de(Math.max(1,Math.round(n/1024)))+" KB";
 function showError(get){
@@ -831,7 +867,7 @@ async function load(file){
       const doc=new DOMParser().parseFromString(await mf.async("string"),"application/xml");
       if(doc.querySelector("parsererror"))throw Object.assign(new Error(""),{ui:()=>[tr("Modelleinstellungen nicht lesbar","Model settings unreadable"),tr("Metadata/model_settings.config enthält einen XML-Fehler.","Metadata/model_settings.config contains an XML error.")]});
       const md=(el,k)=>{const m=Array.from(el.children).find(c=>c.tagName==="metadata"&&c.getAttribute("key")===k);return m?m.getAttribute("value"):null;};
-      doc.querySelectorAll("plate").forEach(pl=>{const objs=new Set();pl.querySelectorAll("model_instance").forEach(mi=>{const v=md(mi,"object_id");if(v)objs.add(v);});plates.push({id:md(pl,"plater_id")||String(plates.length+1),name:md(pl,"plater_name")||"",objs});});
+      doc.querySelectorAll("plate").forEach(pl=>{const objs=new Set();pl.querySelectorAll("model_instance").forEach(mi=>{const v=md(mi,"object_id");if(v)objs.add(v);});plates.push({id:md(pl,"plater_id")||String(plates.length+1),name:md(pl,"plater_name")||"",thumb:md(pl,"thumbnail_file")||"",objs});});
       doc.querySelectorAll("object").forEach(o=>{oname[o.getAttribute("id")]=md(o,"name")||("Objekt "+o.getAttribute("id"));});
       const ex=el=>{const v=+md(el,"extruder");return v>0?v:null;};
       doc.querySelectorAll("object").forEach(o=>{
@@ -853,6 +889,9 @@ async function load(file){
         layers.push(l);if(l.type==="2")maxEx=Math.max(maxEx,l.ex);
       }
     }
+    /* Vorschaubilder der Platten (von Bambu Studio mitgespeichert) */
+    for(const p of plates){const f=zip.file((p.thumb||`Metadata/plate_${p.id}.png`).replace(/^\//,""));if(f){try{p.url=URL.createObjectURL(new Blob([await f.async("uint8array")],{type:"image/png"}));}catch(e){}}}
+    (S.plates||[]).forEach(p=>{if(p.url)URL.revokeObjectURL(p.url);});
     /* Erst jetzt den Zustand ersetzen: ein Fehler oben lässt die vorherige Datei unangetastet */
     Object.assign(S,{file,name:file.name.replace(/\.3mf$/i,""),settings,st,parts,plates:plates.sort((a,b)=>(+a.id||0)-(+b.id||0)),oname,objEx,objParts,layers,baseEx,gcode,out:null,blob:null,plate:0,sel:-1,items:[],bed:null,proc:"",all:{st,parts}});
     S.segs=segsAll();
@@ -926,10 +965,13 @@ function render(){
 /* Plattenauswahl: jede Platte einzeln oder alle zusammen */
 function plateColors(i){const keep=S.sel;S.sel=i;applyView();const n=S.used.size;S.sel=keep;applyView();return n;}
 function renderPlateSel(){
-  const row=$("#plateRow");row.hidden=S.plates.length<2;if(row.hidden)return;
+  const row=$("#plateRow");row.hidden=S.plates.length<2;if(row.hidden){$("#plateThumbs").hidden=true;return;}
   const all=plateColors(-1);
   $("#plateSel").innerHTML=S.plates.map((p,i)=>{const n=plateColors(i),empty=plateEmpty(i);return `<option value="${i}"${S.sel===i?" selected":""}${empty?" disabled":""}>${tr("Platte","Plate")} ${esc(p.id)}${p.name?" · "+esc(p.name):""} – ${empty?tr("leer","empty"):pl(n,"Farbe","Farben","colour","colours")+(n>4?tr(" (wird zusammengelegt)"," (will be merged)"):"")}</option>`;}).join("")+
     `<option value="-1"${S.sel<0?" selected":""}>${tr("Alle Platten in einer Datei","All plates in one file")} – ${pl(all,"Farbe","Farben","colour","colours")}${all>4?tr(" (wird zusammengelegt)"," (will be merged)"):""}</option>`;
+  const th=$("#plateThumbs");th.hidden=!S.plates.some(p=>p.url);
+  if(!th.hidden){th.innerHTML=S.plates.map((p,i)=>{const empty=plateEmpty(i),lbl=`${tr("Platte","Plate")} ${p.id}`;return `<button type="button" class="thumb" data-i="${i}" aria-pressed="${S.sel===i}"${empty?" disabled":""} title="${esc(lbl+(p.name?" · "+p.name:""))}">${p.url?`<img src="${p.url}" alt="">`:'<img alt="">'}<span>${esc(p.name||lbl)}</span></button>`;}).join("");
+    th.querySelectorAll(".thumb").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.sel===i)return;S.sel=i;applyView();autoMap();render();renderProfile();invalidate();});}
   $("#plateHelp").textContent=S.sel<0?(all>4?tr("Alle Platten teilen sich dann dieselben 4 Slots – besser Platte für Platte umwandeln.","All plates then share the same 4 slots – better convert plate by plate."):tr("Alle Platten mit denselben 4 Slots in einer Datei.","All plates with the same 4 slots in one file.")):tr("Nur diese Platte kommt in die Datei, mit eigener Slot-Zuordnung. Danach die nächste Platte wählen.","Only this plate goes into the file, with its own slot assignment. Then choose the next plate.");
 }
 function matOptions(sel){
@@ -1007,12 +1049,48 @@ function renderKeep(){
 }
 
 /* ---------- Umwandeln ---------- */
+const lock=on=>{S.busy=on;["#st1","#st2","#profBox"].forEach(x=>$(x).inert=on);setGo();};
 async function convert(){
   if(S.busy||!S.file)return;
-  if(S.out&&S.blob){save();return;}
-  S.busy=true;setGo();["#st1","#st2","#profBox"].forEach(x=>$(x).inert=true);
+  if(S.out&&S.blob&&!S.out.zip){save();return;}
+  S.busyKind="one";lock(true);
+  const r=await buildOne();
+  S.blob=r.blob;S.out=r.out;S.outErr=!r.ok;
+  lock(false);
+  S.lastLog=[r.L,r.ok];showLog(r.L,r.ok);setGo();setStep();
+  if(S.out&&r.ok)save();
+}
+/* Alle Platten nacheinander einzeln umwandeln (je Platte automatische Zuordnung, die gerade gewählte Platte mit der eigenen) und als ZIP herunterladen */
+const platesToZip=()=>S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));
+async function convertAll(){
+  if(S.busy||!S.file)return;
+  if(S.out&&S.blob&&S.out.zip){save();return;}
+  const idx=platesToZip();if(idx.length<2)return;
+  const keep={sel:S.sel,map:S.map.slice(),slot:S.slot.slice(),mat:S.mat.slice(),edited:S.edited.slice(),matEdited:S.matEdited.slice(),proc:S.proc};
+  const restore=()=>{Object.assign(S,{sel:keep.sel,map:keep.map.slice(),slot:keep.slot.slice(),mat:keep.mat.slice(),edited:keep.edited.slice(),matEdited:keep.matEdited.slice(),proc:keep.proc});applyView();};
+  S.busyKind="all";lock(true);
+  const L=[],outer=new JSZip();let allOk=true,n=0;
+  try{
+    for(const i of idx){
+      const p=S.plates[i];S.progress=[++n,idx.length];setGo();
+      if(i===keep.sel)restore();else{S.sel=i;applyView();autoMap();slots();S.proc=keep.proc;}
+      const r=await buildOne();
+      const nEr=r.L.filter(l=>l[0]==="er").length,nm=p.name;
+      L.push([r.ok?"hok":"her",()=>`${tr("Platte","Plate")} ${p.id}${nm?" · "+nm:""}: `+(r.out?r.out.file:tr("fehlgeschlagen","failed"))+(nEr?` (${pl(nEr,"Fehler","Fehler","error","errors")})`:"")]);
+      r.L.forEach(([c,t])=>L.push([c,t,1]));
+      if(r.blob)outer.file(r.out.file,r.blob);
+      if(!r.ok)allOk=false;
+    }
+    const zb=await outer.generateAsync({type:"blob",compression:"STORE",mimeType:"application/zip"});
+    S.blob=zb;S.out={size:zb.size,file:S.name+tr("_canvas_alle-platten.zip","_canvas_all-plates.zip"),zip:true,n:idx.length};S.outErr=!allOk;
+  }catch(e){const msg=e&&e.message||e;L.push(["er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg]);S.out=null;S.blob=null;allOk=false;}
+  restore();S.progress=null;lock(false);
+  S.lastLog=[L,allOk];showLog(L,allOk);setGo();setStep();
+  if(S.out&&allOk)save();
+}
+async function buildOne(){
   const L=[];const log=(c,t)=>L.push([c,t]);
-  let ok=false;
+  let ok=false,blob=null,out=null;
   try{
     const N=S.N,map=S.map.slice(),slot=S.slot.slice();
     /* M = höchster benutzter Slot; f bildet Filament 1..N auf Slot 1..M ab */
@@ -1126,7 +1204,7 @@ async function convert(){
       t=t.replace(/(key="first_layer_print_sequence"\s+value=")([^"]*)(")/g,(m,a,b,c)=>{if(identity)return m;const seq=[];b.trim().split(/\s+/).map(Number).filter(n=>n>0).forEach(n=>{const v=f(n);if(v>=1&&v<=M&&!seq.includes(v))seq.push(v);});for(let x=1;x<=M;x++)if(!seq.includes(x))seq.push(x);return a+seq.join(" ")+c;});
       t=t.replace(/\s*<metadata\s+key="(other_layers_print_sequence(_nums)?)"\s+value="[^"]*"\s*\/>/g,m=>identity?m:"");
       t=t.replace(/\s*<metadata\s+key="bed_type"\s+value="[^"]*"\s*\/>/g,"");
-      t=t.replace(/(key="(gcode_file|pattern_bbox_file)"\s+value=")([^"]*)(")/g,(m,a,k,v,c)=>v&&!z.file(v.replace(/^\//,""))?a+c:m);
+      t=t.replace(/(key="(gcode_file|pattern_bbox_file|thumbnail_file|thumbnail_no_light_file|top_file|pick_file)"\s+value=")([^"]*)(")/g,(m,a,k,v,c)=>v&&!z.file(v.replace(/^\//,""))?a+c:m);
       t=t.replace(/<metadata\s+key="([^"]+)"\s+value="([^"]*)"\s*\/>/g,(m,k,v)=>{const r=cleanSetting(k,v,f);if(!r){nDrop++;return "";}if(r[1]!==v){nFix++;return m.replace(`value="${v}"`,`value="${r[1]}"`);}return m;});
       z.file("Metadata/model_settings.config",t);
       const bad=[...t.matchAll(/<metadata\s+key="([^"]+)"\s+value="([^"]*)"\s*\/>/g)].filter(m=>{const r=cleanSetting(m[1],m[2],x=>x);return !r||r[1]!==m[2];});
@@ -1255,7 +1333,7 @@ async function convert(){
       else log("",()=>tr("Projekt verwendet die Werte des Elegoo-Druckprofils","Project uses the values of the Elegoo process profile"));
     }
     log("",()=>flushFrom==="Projekt"?tr("Reinigungsmengen aus dem Projekt übernommen","Flush volumes taken from the project"):tr("Reinigungsmengen aus den Spulenfarben berechnet","Flush volumes calculated from the spool colours"));
-    map.forEach((t,i)=>log("dot",()=>`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`));
+    map.forEach((t,i)=>{if(inView(i))log("dot",()=>`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`);});
     for(let t=0;t<M;t++)if(map.indexOf(t)<0)log("wa",()=>tr(`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`,`Slot ${t+1} is not used – filled with a grey placeholder so the numbers match`));
     if(S.layers.some(l=>l.type!=="2"))log("wa",()=>tr("Enthält Pausen oder eigenen G-Code nach Höhe – unverändert übernommen, im Slicer prüfen","Contains pauses or custom G-code by height – kept unchanged, check in the slicer"));
     if((s0.nozzle_diameter||[]).length>1)log("wa",()=>tr("Projekt für einen Drucker mit zwei Düsen (z. B. H2D): alles auf eine Düse gesetzt","Project for a dual-nozzle printer (e.g. H2D): everything set to one nozzle"));
@@ -1264,24 +1342,22 @@ async function convert(){
     else if(!orca&&nz!==0.4)log("wa",()=>tr(`Projekt für ${de(nz,1)}-mm-Düse – passendes Elegoo-Profil gewählt, Düse am Drucker prüfen`,`Project for ${de(nz,1)} mm nozzle – matching Elegoo profile chosen, check the nozzle on the printer`));
 
     const inner=await z.generateAsync({type:"uint8array",compression:"DEFLATE",compressionOptions:{level:3},mimeType:"application/vnd.ms-package.3dmanufacturing-3dmodel+xml"});
-    S.blob=new Blob([inner],{type:"application/octet-stream"});S.out={size:inner.length,file:S.name+(single?tr("_platte","_plate")+P1.id:"")+"_canvas.3mf"};
-    ok=!L.some(l=>l[0]==="er");S.outErr=!ok;
-  }catch(e){const msg=e&&e.message||e;log("er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg);S.out=null;S.blob=null;}
-  S.busy=false;["#st1","#st2","#profBox"].forEach(x=>$(x).inert=false);
-  S.lastLog=[L,ok];showLog(L,ok);setGo();setStep();
-  if(S.out&&ok)save();
+    blob=new Blob([inner],{type:"application/octet-stream"});out={size:inner.length,file:S.name+(single?tr("_platte","_plate")+P1.id:"")+"_canvas.3mf"};
+    ok=!L.some(l=>l[0]==="er");
+  }catch(e){const msg=e&&e.message||e;log("er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg);blob=null;out=null;ok=false;}
+  return {L,ok,blob,out};
 }
 function showLog(L,ok){
   const nOk=L.filter(l=>l[0]==="ok").length,nWa=L.filter(l=>l[0]==="wa").length,nEr=L.filter(l=>l[0]==="er").length;
-  const ic={ok:"ok",er:"x",wa:"warn"};
-  $("#log").innerHTML=L.map(([c,t])=>`<li class="${c}">${ic[c]?icon(ic[c]):'<span class="dot"></span>'}<span>${esc(typeof t==="function"?t():t)}</span></li>`).join("");
+  const ic={ok:"ok",er:"x",wa:"warn",hok:"okc",her:"x"};
+  $("#log").innerHTML=L.map(([c,t,ind])=>`<li class="${c}${ind?" in":""}">${ic[c]?icon(ic[c]):'<span class="dot"></span>'}<span>${esc(typeof t==="function"?t():t)}</span></li>`).join("");
   $("#logsum").textContent=tr(`Prüfprotokoll · ${plural(nOk,"Prüfung","Prüfungen")} bestanden`+(nWa?` · ${plural(nWa,"Hinweis","Hinweise")}`:"")+(nEr?` · ${plural(nEr,"Fehler","Fehler")}`:""),`Check log · ${plural(nOk,"check","checks")} passed`+(nWa?` · ${plural(nWa,"note","notes")}`:"")+(nEr?` · ${plural(nEr,"error","errors")}`:""));
   $("#logw").hidden=false;$("#logw").open=!!(nEr||nWa);
   const r=$("#result");
   if(S.out){
     r.className="result"+(nEr?" has-er":"");
-    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):tr("wird heruntergeladen","downloading")}</div></div>`;
-    const next=S.sel>=0?S.plates.findIndex((p,i)=>i>S.sel&&!plateEmpty(i)):-1;
+    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)}${S.out.zip?" · "+pl(S.out.n,"Datei","Dateien","file","files"):""} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):tr("wird heruntergeladen","downloading")}</div></div>`;
+    const next=S.sel>=0&&!S.out.zip?S.plates.findIndex((p,i)=>i>S.sel&&!plateEmpty(i)):-1;
     if(next>0){
       const np=S.plates[next];
       r.insertAdjacentHTML("beforeend",`<button class="btn" id="nextPlate" type="button" style="margin-left:auto;white-space:nowrap">${tr("Weiter mit Platte","Continue with plate")} ${esc(np.id)}</button>`);
@@ -1299,17 +1375,18 @@ function save(){
 /* ---------- Ereignisse ---------- */
 $("#target").onchange=()=>{S.target=$("#target").value;store.set("target",S.target);PROF=PROFS[S.target];if(S.settings){S.proc="";slots();renderSlots();renderProfile();}else renderTarget();invalidate();};
 $("#cosmosLoad").onclick=()=>$("#cosmosFile").click();
-$("#cosmos").onchange=()=>{S.cosmos=$("#cosmos").value;store.set("cosmos",S.cosmos);renderProfile();invalidate();};
+$("#cosmos").onchange=()=>{S.cosmos=$("#cosmos").value;store.set("cosmos",S.cosmos);if(S.settings)renderProfile();else renderTarget();invalidate();};
 $("#cosmosFile").onchange=async()=>{
   const f=$("#cosmosFile").files[0];$("#cosmosFile").value="";if(!f)return;
   try{
+    await profReady;
     const d=JSON.parse(await f.text());
     if(!d.name||!d.inherits)throw new Error(tr("Kein OrcaSlicer-Druckerprofil (name/inherits fehlt)","Not an OrcaSlicer printer profile (name/inherits missing)"));
     if(!PROFS.orca.printers[d.inherits])throw new Error(tr(`Das Profil erbt von „${d.inherits}“ – erwartet wird ein Elegoo-Centauri-Carbon-Profil`,`The profile inherits from “${d.inherits}” – an Elegoo Centauri Carbon profile is expected`));
     const c={};for(const [k,v] of Object.entries(d))if(!PROFILE_KEY_SKIP.has(k)&&PROFS.orca.schema[k]!=null)c[k]=v;
     const own=store.get("cosmosProfiles",[]).filter(p=>p.name!==d.name);own.unshift({name:d.name,inherits:d.inherits,c});
     store.set("cosmosProfiles",own);S.cosmos=d.name;store.set("cosmos",d.name);
-    renderProfile();invalidate();
+    if(S.settings)renderProfile();else renderTarget();invalidate();
     $("#cosmosErr").hidden=true;
   }catch(e){$("#cosmosErr").innerHTML=icon("x")+`<span>${tr("Profil konnte nicht geladen werden","Profile could not be loaded")}: ${esc(e.message||e)}</span>`;$("#cosmosErr").hidden=false;}
 };
@@ -1317,7 +1394,7 @@ $("#proc").onchange=()=>{S.proc=$("#proc").value;renderKeep();invalidate();};
 $("#keep").onchange=()=>{S.keep=$("#keep").checked;renderKeep();invalidate();};
 $("#plateSel").onchange=()=>{S.sel=+$("#plateSel").value;applyView();autoMap();render();renderProfile();invalidate();};
 $("#auto").onclick=()=>{autoMap();render();invalidate();};
-$("#go").onclick=convert;
+$("#go").onclick=convert;$("#goAll").onclick=convertAll;
 const drop=$("#drop"),inp=$("#file");
 const pick=()=>{if(!S.busy)inp.click();};
 drop.onclick=pick;$("#change").onclick=pick;
@@ -1346,6 +1423,8 @@ const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"Th
   th:"Open in the slicer",
   howE:"<li><span>In <b>Elegoo Slicer</b> choose “Open Project” and load the file. Printer, process profile and Elegoo filaments are already set.</span></li><li><span>Check that filament 1 to 4 matches the spools in Canvas slots 1 to 4</span></li><li><span>Slice once and check in the preview that all colours are right</span></li>",
   howO:"<li><span>In <b>OrcaSlicer</b> choose “Open Project”. Your COSMOS printer profile, the process profile and the Elegoo filaments are already set.</span></li><li><span>Filament 1 to 4 is T0 to T3, i.e. Canvas slot 1 to 4. To reorder, start the print from the COSMOS web interface or use “Sync filaments” in Orca.</span></li><li><span>Slice, check the preview and send to the printer via Moonraker</span></li>",
+  goAllHint:"The ZIP contains each plate as a separate file. The currently selected plate uses your assignment, all others the automatic one.",
+  src:"Source code on GitHub",bug:"Report a bug",lic:"Licence: AGPL-3.0",disc:"Not an official product of Elegoo or Bambu Lab. All trademarks belong to their owners.",
   howP:"The slicer shows values taken from the designer in red as changed profile values. The checks in the log safeguard the conversion. Whether your slicer version reads everything the same way only a test slice will show."};
 const I18N_DE={t:{},tt:{},ta:{}};
 function applyLang(){
@@ -1365,6 +1444,8 @@ document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
   $("#cosmosErr").hidden=true;
 });
 applyLang();renderTarget();setGo();
+/* Als App installierbar und offline nutzbar (nur über https bzw. localhost) */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>

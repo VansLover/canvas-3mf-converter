@@ -1,0 +1,25 @@
+{
+    "change_filament_gcode": "T[next_extruder] PURGE_LENGTH=[flush_length]",
+    "cooling_tube_length": "0",
+    "cooling_tube_retraction": "0",
+    "extra_loading_move": "0",
+    "from": "User",
+    "host_type": "moonraker",
+    "inherits": "Elegoo Centauri Carbon 0.4 nozzle",
+    "machine_end_gcode": "PRINT_END",
+    "machine_pause_gcode": "PAUSE",
+    "machine_start_gcode": "M104 S0 ; Stops OrcaSlicer from sending temp waits separately\n\nM140 S0\n\nSET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]\n\nPRINT_START EXTRUDER=[first_layer_temperature] BED=[first_layer_bed_temperature] CHAMBER=[chamber_temperature] TOOL={initial_tool}",
+    "name": "Elegoo Centauri Carbon 0.4 nozzle - Cosmos AFC",
+    "parking_pos_retraction": "0",
+    "print_host": "192.0.2.10",
+    "printer_agent": "moonraker",
+    "printer_extruder_id": [
+        "1"
+    ],
+    "printer_extruder_variant": [
+        "Direct Drive Standard"
+    ],
+    "printer_settings_id": "Elegoo Centauri Carbon 0.4 nozzle - Cosmos AFC",
+    "support_multi_bed_types": "1",
+    "version": "2.4.0.2"
+}

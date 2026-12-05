@@ -1,0 +1,54 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  convert-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the option definitions and Elegoo profiles of both slicers are needed for verify.py
+      - name: Get ElegooSlicer option definitions and profiles
+        uses: actions/checkout@v4
+        with:
+          repository: ELEGOO-3D/ElegooSlicer
+          ref: 2d507e39a96ab9562b35d06b23ef5df8fe613297
+          path: _slicers/elegoo
+          sparse-checkout: |
+            src/libslic3r/PrintConfig.cpp
+            resources/profiles/Elegoo
+            resources/profiles/Elegoo.json
+          sparse-checkout-cone-mode: false
+
+      - name: Get OrcaSlicer option definitions and profiles
+        uses: actions/checkout@v4
+        with:
+          repository: OrcaSlicer/OrcaSlicer
+          ref: v2.5.3
+          path: _slicers/orca
+          sparse-checkout: |
+            src/libslic3r/PrintConfig.cpp
+            resources/profiles/Elegoo
+            resources/profiles/Elegoo.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Convert all test files and verify the results
+        run: python tests/run_tests.py --elegoo-src _slicers/elegoo --orca-src _slicers/orca

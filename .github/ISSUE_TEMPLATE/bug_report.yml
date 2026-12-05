@@ -1,0 +1,64 @@
+name: Bug report / Fehler melden
+description: Something went wrong with a conversion or in the slicer · Bei der Umwandlung oder im Slicer stimmt etwas nicht
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! English or German is fine. · Danke für die Meldung! Deutsch oder Englisch ist beides okay.
+  - type: input
+    id: model
+    attributes:
+      label: Model link · Link zum Modell
+      description: MakerWorld link of the project, if it is public · MakerWorld-Link des Projekts, falls öffentlich
+      placeholder: https://makerworld.com/en/models/…
+  - type: dropdown
+    id: slicer
+    attributes:
+      label: Slicer
+      options:
+        - Elegoo Slicer
+        - OrcaSlicer (COSMOS)
+    validations:
+      required: true
+  - type: input
+    id: slicer_version
+    attributes:
+      label: Slicer version · Slicer-Version
+      placeholder: e.g. 1.5.3.5 / 2.5.3
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does the problem appear? · Wo tritt der Fehler auf?
+      options:
+        - In the converter · Im Konverter
+        - When opening the file in the slicer · Beim Öffnen im Slicer
+        - When slicing or printing · Beim Slicen oder Drucken
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · Was ist passiert?
+      description: What did you expect, what happened instead? Screenshots of dialogs help a lot. · Was hast du erwartet, was ist stattdessen passiert? Screenshots von Meldungen helfen sehr.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Check log · Prüfprotokoll
+      description: Open "Check log" below the result and paste its content · „Prüfprotokoll“ unter dem Ergebnis aufklappen und den Inhalt einfügen
+      render: text
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: e.g. Chrome 131 on Windows 11
+  - type: input
+    id: version
+    attributes:
+      label: Converter version · Konverter-Version
+      description: Shown at the bottom of the page · Steht unten auf der Seite
+      placeholder: v1.1.0

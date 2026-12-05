@@ -1,0 +1,11 @@
+name: Idea / Vorschlag
+description: Suggest an improvement · Verbesserung vorschlagen
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? · Was wünschst du dir?
+      description: Describe the problem it solves, not only the solution. · Beschreib, welches Problem es löst – nicht nur die Lösung.
+    validations:
+      required: true
