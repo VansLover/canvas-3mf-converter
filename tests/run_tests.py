@@ -97,12 +97,20 @@ async def run():
                     print(f'  {"ok  " if ok else "FAIL"} {name} plate {v if v is not None else "-"}: {summary} | {info.splitlines()[0]}')
                     if not ok: fail(f'{name} plate {v} ({target}):\n{info}')
                 if not await page.evaluate('$("#goAll").hidden'):
-                    await page.click('#goAll')  # builds the ZIP (the browser may or may not allow the automatic download)
+                    zips = []
+                    page.on('download', lambda d: zips.append(d) if d.suggested_filename.endswith('.zip') else None)
+                    await page.click('#goAll')  # builds the ZIP; the browser may or may not allow the automatic download
                     await page.wait_for_function('!S.busy&&S.out&&S.out.zip', timeout=180000)
-                    async with page.expect_download() as dl:
+                    await page.wait_for_timeout(1500)
+                    if not zips:  # automatic download not allowed any more: the button now downloads it
                         await page.click('#goAll')
-                    d = await dl.value
-                    data = open(await d.path(), 'rb').read()
+                        for _ in range(60):
+                            if zips: break
+                            await page.wait_for_timeout(500)
+                    if not zips:
+                        state = await page.evaluate('JSON.stringify({out:S.out,busy:S.busy,btn:$("#goAll").textContent,disabled:$("#goAll").disabled,result:$("#result").textContent})')
+                        fail(f'{name}: ZIP was not downloaded: {state}'); await page.close(); continue
+                    data = open(await zips[0].path(), 'rb').read()
                     z = zipfile.ZipFile(io.BytesIO(data))
                     expect = await page.evaluate('platesToZip().length')
                     if len(z.namelist()) != expect: fail(f'{name}: ZIP has {len(z.namelist())} files, expected {expect}')
