@@ -60,6 +60,27 @@ pip install playwright && python -m playwright install chromium
 python tests/run_tests.py --elegoo-src PATH/TO/ElegooSlicer --orca-src PATH/TO/OrcaSlicer
 ```
 
+## Development
+
+`index.html` is generated, so edit the files in [`src/`](src) and rebuild:
+
+| Path | Content |
+|---|---|
+| `src/head.html`, `style.html`, `body.html`, `script.html` | page markup, styles and converter logic |
+| `src/sw.js` | service worker (offline use) |
+| `src/vendor/jszip.min.js` | JSZip 3.10.2 |
+| `src/profiles_*.b64` | Centauri Carbon profiles and option lists of both slicers (generated) |
+| `tools/build.py` | builds `index.html`, `manifest.webmanifest` and `sw.js`; the version number lives here |
+| `tools/build_profiles.py` | regenerates `src/profiles_*.b64` from ElegooSlicer and OrcaSlicer source checkouts |
+| `tools/make_icons.py` | renders the app icons |
+
+```
+python tools/build.py
+python tools/build_profiles.py --elegoo-src PATH/ElegooSlicer --orca-src PATH/OrcaSlicer-2.5.3 --orca-old-src PATH/OrcaSlicer-2.4.2
+```
+
+The tests fail if `index.html` is not rebuilt after a change in `src/`.
+
 ## Licence and credits
 
 This project is licensed under the **GNU Affero General Public License v3.0** (see [LICENSE](LICENSE)).

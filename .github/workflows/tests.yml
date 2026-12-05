@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: index.html is built from src/
+        run: python3 tools/build.py --check
+
       # Only the option definitions and Elegoo profiles of both slicers are needed for verify.py
       - name: Get ElegooSlicer option definitions and profiles
         uses: actions/checkout@v4
