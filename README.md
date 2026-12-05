@@ -26,7 +26,7 @@ Available in English and German (switch at the top right).
 
 1. Download the `.3mf` from MakerWorld, or save it in Bambu Studio with “Save Project”.
 2. Drop the file into the converter and assign colours and Elegoo materials to the slots.
-3. Choose your slicer and click **Convert and download**.
+3. Choose your slicer and click **Convert and download**. Tip: the page shows how to let the file open straight in your slicer after a one-time setup.
 4. In the slicer use **Open Project**, check that filaments 1–4 match Canvas slots 1–4, then slice.
 
 The page runs entirely in your browser; your file never leaves your computer. A Content Security Policy makes sure the page cannot send data anywhere, even by mistake.

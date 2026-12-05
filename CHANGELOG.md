@@ -2,6 +2,11 @@
 
 All notable changes. The version is set in `tools/build.py`; a new version here creates a GitHub release automatically.
 
+## [1.4.0] – 2026-12-05
+
+- New: guide “Let the file open directly in the slicer”, matching the chosen slicer, your browser and operating system. After a one-time setup, “Convert and download” opens the file straight in Elegoo Slicer or OrcaSlicer.
+- Improved: converted files are downloaded as 3MF (`model/3mf`) instead of an unknown file type, so browsers offer “Always open files of this type”.
+
 ## [1.3.0] – 2026-12-05
 
 - New: spool plan across all plates. A spool stays in the same Canvas slot from plate to plate; when a slot has to be swapped, the spool needed latest goes out. Filaments with the same colour and material count as one spool. The plan is shown under the plate previews and included in the ZIP as a text file.

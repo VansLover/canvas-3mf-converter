@@ -383,6 +383,16 @@ details.log{background:#101113;border-color:var(--frame)}
 .pch{font-size:12px;color:var(--tx2);text-align:right}
 .facts dt{color:var(--tx2)}
 @media (max-width:520px){.pnx{display:none}.prow2{grid-template-columns:64px 1fr 84px;gap:8px}.psws{justify-content:center}}
+/* Anleitung „direkt im Slicer öffnen“ */
+.openhint{margin-top:14px;border:1px solid var(--frame);border-radius:10px;background:#141518}
+.openhint summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;color:var(--tx2)}
+.openhint summary::-webkit-details-marker{display:none}
+.openhint summary svg.i{width:14px;height:14px;transition:transform .15s ease}
+.openhint[open] summary svg.i{transform:rotate(90deg)}
+.openhint summary:hover{color:var(--tx)}
+.openhint>div{padding:0 14px 12px 34px;font-size:13px;line-height:19px;color:var(--tx2)}
+.openhint ol{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.openhint b{color:var(--tx);font-weight:600}
 </style>
 
 </head>
@@ -491,6 +501,7 @@ details.log{background:#101113;border-color:var(--frame)}
     <details class="log" id="logw" hidden><summary><svg class="i chev"><use href="#i-chev"/></svg><span id="logsum"></span></summary><ul class="loglist" id="log"></ul></details>
     <div class="export-bar" style="margin-top:16px"><div class="actions"><button class="btn p lg" id="go" type="button"><svg class="i"><use href="#i-dl"/></svg><span>Umwandeln und herunterladen</span></button><button class="btn lg" id="goAll" type="button" hidden></button></div>
       <p class="keep" id="goAllHint" hidden data-t="goAllHint" style="margin:8px 0 0">Die ZIP enthält jede Platte als eigene Datei. Die gerade gewählte Platte nutzt deine Zuordnung, alle anderen die automatische.</p></div>
+    <details class="openhint" id="openHint" hidden><summary><svg class="i chev"><use href="#i-chev"/></svg><span id="openHintT"></span></summary><div id="openHintB"></div></details>
   </div>
 </section>
 </div>
@@ -511,7 +522,7 @@ details.log{background:#101113;border-color:var(--frame)}
 </section>
 </main>
 <footer class="foot">
-  <div class="foot-row"><a class="mono" href="https://github.com/VansLover/canvas-3mf-converter/releases" rel="noopener" data-tt="relT" title="Was ist neu?">v1.3.0</a><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
+  <div class="foot-row"><a class="mono" href="https://github.com/VansLover/canvas-3mf-converter/releases" rel="noopener" data-tt="relT" title="Was ist neu?">v1.4.0</a><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
   <p data-t="disc">Kein offizielles Produkt von Elegoo oder Bambu Lab. Alle Marken gehören ihren Inhabern.</p>
 </footer>
 
@@ -1130,11 +1141,41 @@ function bar(){
   $("#bar").setAttribute("aria-label",tr("Farbreihenfolge: ","Colour order: ")+sg.map(s=>"Slot "+((S.map[(s.ex||1)-1]??0)+1)).join(tr(", dann ",", then ")));
   $("#ticks").innerHTML=["0 mm",...fin.map(s=>de(s.b,s.b%1?1:0)+" mm"),tr("Ende","End")].map(x=>`<span>${x}</span>`).join("");
 }
+/* Anleitung: heruntergeladene Datei automatisch im Slicer öffnen lassen (Dateiverknüpfung + „immer öffnen“ im Browser).
+   Ein direkter Start per Link geht nicht: beide Slicer laden über ihre Links nur Dateien aus dem Internet. */
+function envInfo(){
+  const ua=navigator.userAgent,b=(navigator.userAgentData&&navigator.userAgentData.brands||[]).map(x=>x.brand).join(" ");
+  const browser=/Edg\//.test(ua)||/Microsoft Edge/.test(b)?"edge":/Firefox\//.test(ua)?"firefox":/OPR\/|Opera/.test(ua)||/Opera/.test(b)?"other":/Chrome\//.test(ua)||/Google Chrome|Chromium/.test(b)?"chrome":/Safari\//.test(ua)?"safari":"other";
+  const os=/Android|iPhone|iPad|Mobile/.test(ua)?"mobile":/Windows/.test(ua)?"win":/Mac OS X|Macintosh/.test(ua)?"mac":/Linux|X11/.test(ua)?"linux":"other";
+  return {browser,os};
+}
+function renderOpenHint(){
+  const el=$("#openHint"),{browser,os}=envInfo();el.hidden=os==="mobile";if(el.hidden)return;
+  const sl=S.target==="orca"?"OrcaSlicer":"ElegooSlicer",q=s=>`<b>${s}</b>`;
+  $("#openHintT").textContent=tr(`Datei direkt in ${S.target==="orca"?"OrcaSlicer":"Elegoo Slicer"} öffnen lassen – einmal einrichten`,`Let the file open directly in ${S.target==="orca"?"OrcaSlicer":"Elegoo Slicer"} – set up once`);
+  const step1={
+    win:S.target==="orca"?tr(`In OrcaSlicer: ${q("Einstellungen")} → Abschnitt ${q("Dateien mit OrcaSlicer verknüpfen")} → Haken bei ${q("Dateiendung .3mf mit OrcaSlicer verknüpfen")}.`,`In OrcaSlicer: ${q("Preferences")} → section ${q("Associate files to OrcaSlicer")} → tick ${q("Associate 3MF files to OrcaSlicer")}.`)
+                        :tr(`Im Elegoo Slicer: ${q("Einstellungen")} → Abschnitt ${q("Dateien mit ElegooSlicer verknüpfen")} → Haken bei ${q("Associate 3MF files to ElegooSlicer")} (steht dort auch in der deutschen Version auf Englisch).`,`In Elegoo Slicer: ${q("Preferences")} → section ${q("Associate files to ElegooSlicer")} → tick ${q("Associate 3MF files to ElegooSlicer")}.`),
+    mac:tr(`Im Finder eine .3mf-Datei auswählen → ${q("Informationen")} (⌘I) → bei ${q("Öffnen mit")} ${sl} wählen → ${q("Alle ändern …")}.`,`In Finder select a .3mf file → ${q("Get Info")} (⌘I) → under ${q("Open with")} choose ${sl} → ${q("Change All…")}.`),
+    linux:tr(`Im Dateimanager Rechtsklick auf eine .3mf-Datei → ${q("Öffnen mit")} → ${sl} als Standard festlegen.`,`In your file manager right-click a .3mf file → ${q("Open with")} → set ${sl} as default.`),
+    other:tr(`${sl} als Standardprogramm für .3mf-Dateien festlegen.`,`Set ${sl} as the default app for .3mf files.`)}[os]||"";
+  const always=tr("Dateien dieses Typs immer öffnen","Always open files of this type");
+  const step2={
+    edge:tr(`Einmal umwandeln. Dann oben rechts in der Download-Liste bei der Datei auf ${q("…")} → ${q(always)}.`,`Convert once. Then in the downloads list (top right) click ${q("…")} next to the file → ${q(always)}.`),
+    chrome:tr(`Einmal umwandeln. Dann oben rechts in der Download-Liste Rechtsklick auf die Datei → ${q(always)}.`,`Convert once. Then in the downloads list (top right) right-click the file → ${q(always)}.`),
+    firefox:tr(`Einmal umwandeln. Dann in der Download-Liste Rechtsklick auf die Datei → ${q("Ähnliche Dateien immer öffnen")}.`,`Convert once. Then in the downloads list right-click the file → ${q("Always Open Similar Files")}.`),
+    safari:tr("Safari öffnet heruntergeladene .3mf-Dateien nicht automatisch – dort die Datei im Downloads-Ordner per Doppelklick öffnen. In Chrome, Edge oder Firefox klappt es automatisch.","Safari does not open downloaded .3mf files automatically – double-click the file in Downloads instead. Chrome, Edge and Firefox can do it automatically."),
+    other:tr(`Einmal umwandeln. Dann in der Download-Liste des Browsers für diese Datei ${q("immer öffnen")} einstellen.`,`Convert once. Then set ${q("always open")} for this file in the browser's downloads list.`)}[browser];
+  $("#openHintB").innerHTML=`<p>${browser==="safari"?tr(`Danach öffnet ein Doppelklick auf eine .3mf-Datei sie direkt in ${sl}.`,`Afterwards double-clicking a .3mf file opens it straight in ${sl}.`):tr(`Danach öffnet ${q("Umwandeln und herunterladen")} die Datei sofort in ${sl} – ohne Umweg über den Downloads-Ordner.`,`Afterwards ${q("Convert and download")} opens the file straight in ${sl} – no detour via your Downloads folder.`)}</p>
+    <ol><li>${step1}</li><li>${step2}</li></ol>
+    <p class="keep" style="margin:8px 0 0">${tr("Gilt immer nur für einen Slicer: .3mf-Dateien öffnen sich mit dem, der zuletzt verknüpft wurde. ZIP-Dateien öffnen sich nicht automatisch. Ein Start direkt aus der Seite heraus ist nicht möglich, weil beide Slicer über ihre Links nur Dateien aus dem Internet laden – dafür müsste die Datei hochgeladen werden.","Works for one slicer at a time: .3mf files open in whichever slicer was associated last. ZIP files do not open automatically. Starting the slicer straight from this page is not possible, because both slicers only load files from the internet through their links – that would require uploading your file.")}</p>`;
+}
 function renderTarget(){
   $("#target").value=S.target;
   const orca=S.target==="orca";
   $("#pPrinter").hidden=orca;$("#cosmosRow").hidden=!orca;$("#orcaHint").hidden=!orca;
   if(orca){const cur=cosmosProfile();$("#cosmos").innerHTML=cosmosList().map(p=>`<option value="${esc(p.name)}"${p.name===cur.name?" selected":""}>${esc(p.name)}</option>`).join("");}
+  renderOpenHint();
   document.querySelectorAll(".howE").forEach(e=>e.hidden=orca);document.querySelectorAll(".howO").forEach(e=>e.hidden=!orca);
 }
 function renderProfile(){
@@ -1467,7 +1508,7 @@ async function buildOne(){
     else if(!orca&&nz!==0.4)log("wa",()=>tr(`Projekt für ${de(nz,1)}-mm-Düse – passendes Elegoo-Profil gewählt, Düse am Drucker prüfen`,`Project for ${de(nz,1)} mm nozzle – matching Elegoo profile chosen, check the nozzle on the printer`));
 
     const inner=await z.generateAsync({type:"uint8array",compression:"DEFLATE",compressionOptions:{level:3},mimeType:"application/vnd.ms-package.3dmanufacturing-3dmodel+xml"});
-    blob=new Blob([inner],{type:"application/octet-stream"});out={size:inner.length,file:S.name+(single?tr("_platte","_plate")+P1.id:"")+"_canvas.3mf"};
+    blob=new Blob([inner],{type:"model/3mf"});out={size:inner.length,file:S.name+(single?tr("_platte","_plate")+P1.id:"")+"_canvas.3mf"};
     ok=!L.some(l=>l[0]==="er");
   }catch(e){const msg=e&&e.message||e;log("er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg);blob=null;out=null;ok=false;}
   return {L,ok,blob,out};
