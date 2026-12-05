@@ -1,0 +1,31 @@
+name: Release
+
+# Creates a GitHub release when the version in tools/build.py has no release yet.
+# The notes come from the matching section of CHANGELOG.md; the page is attached as a single file.
+on:
+  push:
+    branches: [main]
+    paths: [tools/build.py, CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release if it does not exist yet
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import re;print(re.search(r\"VERSION = '([^']+)'\", open('tools/build.py').read()).group(1))")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v already released"; exit 0; fi
+          python3 tools/build.py --check
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "No CHANGELOG.md section for $v"; exit 1; }
+          printf '\n**Use it online:** https://vanslover.github.io/canvas-3mf-converter/\n\n`canvas-3mf-converter.html` is the whole converter in one file – download it and open it with a double-click to use it without internet.\n' >> notes.md
+          cp index.html canvas-3mf-converter.html
+          gh release create "v$v" canvas-3mf-converter.html --title "v$v" --notes-file notes.md --target "$GITHUB_SHA"

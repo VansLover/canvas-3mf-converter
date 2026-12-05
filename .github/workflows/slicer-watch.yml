@@ -1,0 +1,142 @@
+name: Slicer update check
+
+# Once a week: test the converter against the newest ElegooSlicer and OrcaSlicer releases.
+# Opens (or updates) an issue if a new release breaks the converted files, changes the
+# logic that decides whether a 3MF opens without dialogs, or ships changed Elegoo profiles.
+on:
+  schedule:
+    - cron: '17 5 * * 1'   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the newest releases
+        id: v
+        shell: bash
+        run: |
+          latest() { git ls-remote --tags "https://github.com/$1.git" | awk '{print $2}' | sed 's#refs/tags/##' \
+                     | grep -E '^v[0-9]+(\.[0-9]+){2,3}$' | sort -V | tail -1; }
+          echo "elegoo=$(latest ELEGOO-3D/ElegooSlicer)" >> "$GITHUB_OUTPUT"
+          echo "orca=$(latest OrcaSlicer/OrcaSlicer)" >> "$GITHUB_OUTPUT"
+
+      - name: Get ElegooSlicer ${{ steps.v.outputs.elegoo }}
+        uses: actions/checkout@v4
+        with:
+          repository: ELEGOO-3D/ElegooSlicer
+          ref: ${{ steps.v.outputs.elegoo }}
+          path: _slicers/elegoo
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            src/libslic3r/PrintConfig.cpp
+            src/libslic3r/Format/bbs_3mf.cpp
+            src/libslic3r/Model.cpp
+            src/libslic3r/PresetBundle.cpp
+            src/libslic3r/Preset.cpp
+            src/slic3r/GUI/Plater.cpp
+            resources/profiles/Elegoo
+            resources/profiles/Elegoo.json
+
+      - name: Get OrcaSlicer ${{ steps.v.outputs.orca }}
+        uses: actions/checkout@v4
+        with:
+          repository: OrcaSlicer/OrcaSlicer
+          ref: ${{ steps.v.outputs.orca }}
+          path: _slicers/orca
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            src/libslic3r/PrintConfig.cpp
+            src/libslic3r/Format/bbs_3mf.cpp
+            src/libslic3r/Model.cpp
+            src/libslic3r/PresetBundle.cpp
+            src/libslic3r/Preset.cpp
+            src/slic3r/GUI/Plater.cpp
+            resources/profiles/Elegoo
+            resources/profiles/Elegoo.json
+
+      - name: Get OrcaSlicer v2.4.2 options (oldest supported version)
+        uses: actions/checkout@v4
+        with:
+          repository: OrcaSlicer/OrcaSlicer
+          ref: v2.4.2
+          path: _slicers/orca-old
+          sparse-checkout-cone-mode: false
+          sparse-checkout: src/libslic3r/PrintConfig.cpp
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Convert and verify with the new releases
+        id: tests
+        continue-on-error: true
+        shell: bash
+        run: python tests/run_tests.py --elegoo-src _slicers/elegoo --orca-src _slicers/orca 2>&1 | tee tests.log
+
+      - name: Compare the loader logic
+        id: loader
+        continue-on-error: true
+        shell: bash
+        run: |
+          rc=0
+          python tests/slicer_watch.py check elegoo _slicers/elegoo 2>&1 | tee -a loader.log || rc=1
+          python tests/slicer_watch.py check orca _slicers/orca 2>&1 | tee -a loader.log || rc=1
+          exit $rc
+
+      - name: Compare the Elegoo profiles
+        id: profiles
+        continue-on-error: true
+        shell: bash
+        run: |
+          python tools/build_profiles.py --elegoo-src _slicers/elegoo --elegoo-version "${{ steps.v.outputs.elegoo }}" \
+            --orca-src _slicers/orca --orca-version "${{ steps.v.outputs.orca }}" --orca-old-src _slicers/orca-old --out-dir _new
+          python tests/compare_profiles.py _new 2>&1 | tee profiles.log
+
+      - name: Report in an issue
+        if: steps.tests.outcome == 'failure' || steps.loader.outcome == 'failure' || steps.profiles.outcome == 'failure'
+        uses: actions/github-script@v7
+        env:
+          ELEGOO: ${{ steps.v.outputs.elegoo }}
+          ORCA: ${{ steps.v.outputs.orca }}
+          T: ${{ steps.tests.outcome }}
+          L: ${{ steps.loader.outcome }}
+          P: ${{ steps.profiles.outcome }}
+        with:
+          script: |
+            const fs = require('fs');
+            const tail = (f, n = 60) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n').slice(-n).join('\n') : '';
+            const mark = o => o === 'failure' ? '❌' : '✅';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `Weekly check against **ElegooSlicer ${process.env.ELEGOO}** and **OrcaSlicer ${process.env.ORCA}** ([run](${run})).`,
+              '', `| Check | Result |`, `|---|---|`,
+              `| Converted files open and verify | ${mark(process.env.T)} |`,
+              `| Loader logic unchanged | ${mark(process.env.L)} |`,
+              `| Elegoo profiles unchanged | ${mark(process.env.P)} |`, '',
+              process.env.T === 'failure' ? '### Tests\n```\n' + tail('tests.log') + '\n```' : '',
+              process.env.L === 'failure' ? '### Loader logic\n```diff\n' + tail('loader.log', 120) + '\n```' : '',
+              process.env.P === 'failure' ? '### Profiles\n```\n' + tail('profiles.log') + '\n```\nRegenerate with `tools/build_profiles.py` and update the pinned versions in the tests.' : '',
+              '', '_Wöchentliche Prüfung gegen die neuesten Slicer-Versionen. Bitte prüfen, ob umgewandelte Dateien weiterhin ohne Dialoge öffnen._'
+            ].join('\n');
+            const title = `Slicer update: ElegooSlicer ${process.env.ELEGOO} / OrcaSlicer ${process.env.ORCA}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open' });
+            const same = open.find(i => !i.pull_request && i.title === title);
+            if (same) await github.rest.issues.createComment({ ...context.repo, issue_number: same.number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body });
+
+      - name: Fail if the converter is affected
+        if: steps.tests.outcome == 'failure' || steps.loader.outcome == 'failure'
+        run: exit 1

@@ -2,7 +2,7 @@
 
 Convert multicolour Bambu Lab projects (MakerWorld / Bambu Studio, `.3mf`) for the **Elegoo Centauri Carbon with Canvas**. Everything runs in your browser, with nothing to install and nothing uploaded.
 
-**➜ Use it now:** https://vanslover.github.io/canvas-3mf-converter/
+**➜ Use it now:** https://vanslover.github.io/canvas-3mf-converter/ · [What's new](CHANGELOG.md) · [Releases](https://github.com/VansLover/canvas-3mf-converter/releases)
 
 Available in English and German (switch at the top right).
 
@@ -30,7 +30,7 @@ Available in English and German (switch at the top right).
 
 The page runs entirely in your browser; your file never leaves your computer.
 
-**Install as an app:** In Chrome or Edge, click the install icon in the address bar (or menu → “Install app”). The converter then opens in its own window and also works offline. Alternatively, download `index.html` and open it locally with a double-click.
+**Install as an app:** In Chrome or Edge, click the install icon in the address bar (or menu → “Install app”). The converter then opens in its own window and also works offline. Alternatively, download `canvas-3mf-converter.html` from the [latest release](https://github.com/VansLover/canvas-3mf-converter/releases/latest) and open it with a double-click.
 
 ## Supported
 
@@ -53,6 +53,8 @@ Please use [Issues](https://github.com/VansLover/canvas-3mf-converter/issues/new
 
 Every change is checked automatically ([Tests workflow](.github/workflows/tests.yml)): a headless browser converts all files in [`tests/fixtures`](tests/fixtures) for both slicers, plate by plate, all plates together and as ZIP, and [`tests/verify.py`](tests/verify.py) checks each result against the loading logic of ElegooSlicer and OrcaSlicer (option definitions and Elegoo profiles taken from their source code). The test files are Bambu Studio calibration projects and a synthetic multi-plate project made by [`tests/make_fixtures.py`](tests/make_fixtures.py).
 
+Once a week the same tests run against the newest ElegooSlicer and OrcaSlicer releases ([Slicer update check](.github/workflows/slicer-watch.yml)). If a new release breaks a converted file, changes the code that decides whether a project opens without dialogs, or ships changed Elegoo profiles, an issue is opened automatically.
+
 Run locally:
 
 ```
@@ -72,14 +74,14 @@ python tests/run_tests.py --elegoo-src PATH/TO/ElegooSlicer --orca-src PATH/TO/O
 | `src/profiles_*.b64` | Centauri Carbon profiles and option lists of both slicers (generated) |
 | `tools/build.py` | builds `index.html`, `manifest.webmanifest` and `sw.js`; the version number lives here |
 | `tools/build_profiles.py` | regenerates `src/profiles_*.b64` from ElegooSlicer and OrcaSlicer source checkouts |
-| `tools/make_icons.py` | renders the app icons |
+| `tools/make_icons.py`, `tools/make_screenshots.py` | render the app icons, the README screenshot and the link preview image |
 
 ```
 python tools/build.py
 python tools/build_profiles.py --elegoo-src PATH/ElegooSlicer --orca-src PATH/OrcaSlicer-2.5.3 --orca-old-src PATH/OrcaSlicer-2.4.2
 ```
 
-The tests fail if `index.html` is not rebuilt after a change in `src/`.
+The tests fail if `index.html` is not rebuilt after a change in `src/`. To publish a new version, raise `VERSION` in `tools/build.py` and add a section to [CHANGELOG.md](CHANGELOG.md): the release with the single-file download is then created automatically.
 
 ## Licence and credits
 

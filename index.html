@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='1' y='7' width='42' height='15' rx='3' fill='%230d0e10' stroke='%233a3e44'/%3E%3Ccircle cx='22' cy='14.5' r='2' fill='%233fd47e'/%3E%3Crect x='2' y='22' width='40' height='6' rx='1' fill='%232a2d31'/%3E%3Cg stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 29v9' stroke='%23e2533c'/%3E%3Cpath d='M17 29v9' stroke='%23f2c230'/%3E%3Cpath d='M27 29v9' stroke='%232f8f5b'/%3E%3Cpath d='M35 29v9' stroke='%232f6fbe'/%3E%3C/g%3E%3C/svg%3E">
 <title>Canvas 3MF-Konverter</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Canvas 3MF Converter">
+<meta property="og:title" content="Canvas 3MF Converter – multicolour Bambu projects for the Centauri Carbon">
+<meta property="og:description" content="Convert MakerWorld and Bambu Studio 3MF files for the Elegoo Centauri Carbon with Canvas. For Elegoo Slicer and OrcaSlicer with COSMOS. Runs in your browser, nothing is uploaded.">
+<meta property="og:url" content="https://vanslover.github.io/canvas-3mf-converter/">
+<meta property="og:image" content="https://vanslover.github.io/canvas-3mf-converter/docs/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Canvas 3MF Converter: plate previews and the four Canvas slots">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -347,6 +357,10 @@ details.log{background:#101113;border-color:var(--frame)}
 .foot a:hover{color:var(--ac)}
 .foot svg.i{width:14px;height:14px}
 .foot p{margin:8px 0 0}
+/* Hinweis auf neue Version */
+.upd{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:12px;background:#1b1d20;border:1px solid var(--frame2);box-shadow:0 12px 30px -10px rgb(0 0 0/.8);font-size:14px;animation:updIn .25s ease}
+.upd .btn{min-height:32px;padding:5px 12px}
+@keyframes updIn{from{transform:translateY(12px);opacity:0}}
 </style>
 
 </head>
@@ -474,7 +488,7 @@ details.log{background:#101113;border-color:var(--frame)}
 </section>
 </main>
 <footer class="foot">
-  <div class="foot-row"><span class="mono">v1.1.0</span><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
+  <div class="foot-row"><a class="mono" href="https://github.com/VansLover/canvas-3mf-converter/releases" rel="noopener" data-tt="relT" title="Was ist neu?">v1.2.0</a><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
   <p data-t="disc">Kein offizielles Produkt von Elegoo oder Bambu Lab. Alle Marken gehören ihren Inhabern.</p>
 </footer>
 
@@ -1429,7 +1443,7 @@ const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"Th
   howE:"<li><span>In <b>Elegoo Slicer</b> choose “Open Project” and load the file. Printer, process profile and Elegoo filaments are already set.</span></li><li><span>Check that filament 1 to 4 matches the spools in Canvas slots 1 to 4</span></li><li><span>Slice once and check in the preview that all colours are right</span></li>",
   howO:"<li><span>In <b>OrcaSlicer</b> choose “Open Project”. Your COSMOS printer profile, the process profile and the Elegoo filaments are already set.</span></li><li><span>Filament 1 to 4 is T0 to T3, i.e. Canvas slot 1 to 4. To reorder, start the print from the COSMOS web interface or use “Sync filaments” in Orca.</span></li><li><span>Slice, check the preview and send to the printer via Moonraker</span></li>",
   goAllHint:"The ZIP contains each plate as a separate file. The currently selected plate uses your assignment, all others the automatic one.",
-  src:"Source code on GitHub",bug:"Report a bug",lic:"Licence: AGPL-3.0",disc:"Not an official product of Elegoo or Bambu Lab. All trademarks belong to their owners.",
+  src:"Source code on GitHub",relT:"What's new?",bug:"Report a bug",lic:"Licence: AGPL-3.0",disc:"Not an official product of Elegoo or Bambu Lab. All trademarks belong to their owners.",
   howP:"The slicer shows values taken from the designer in red as changed profile values. The checks in the log safeguard the conversion. Whether your slicer version reads everything the same way only a test slice will show."};
 const I18N_DE={t:{},tt:{},ta:{}};
 function applyLang(){
@@ -1450,7 +1464,20 @@ document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
 });
 applyLang();renderTarget();setGo();
 /* Als App installierbar und offline nutzbar (nur über https bzw. localhost) */
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* Neue Version veröffentlicht, während die Seite offen ist: Hinweis mit „Neu laden“ (nie mitten in einer Umwandlung neu laden) */
+function showUpdate(){
+  if($("#upd"))return;
+  document.body.insertAdjacentHTML("beforeend",`<div class="upd" id="upd" role="status"><span>${tr("Neue Version verfügbar","New version available")}</span><button class="btn p" type="button" id="updGo">${tr("Neu laden","Reload")}</button><button class="btn ghost" type="button" id="updX" aria-label="${tr("Schließen","Close")}">✕</button></div>`);
+  $("#updGo").onclick=()=>{if(!S.busy)location.reload();};$("#updX").onclick=()=>$("#upd").remove();
+}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  let hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtrl)showUpdate();hadCtrl=true;});
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
+    const check=()=>reg.update().catch(()=>{});
+    setInterval(check,60*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check();});
+  }).catch(()=>{}));
+}
 </script>
 </body>
 </html>

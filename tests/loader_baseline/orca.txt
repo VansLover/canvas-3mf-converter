@@ -1,0 +1,230 @@
+src/libslic3r/Format/bbs_3mf.cpp: const std::string BBL_APPLICATION_TAG = "Application";
+src/libslic3r/Format/bbs_3mf.cpp: const std::string ORCASLICER_TAG = "OrcaSlicer";
+src/libslic3r/Format/bbs_3mf.cpp: bool is_bbl_3mf { false };
+src/libslic3r/Format/bbs_3mf.cpp: bool m_is_bbl_3mf { false };
+src/libslic3r/Format/bbs_3mf.cpp: ConfigSubstitutionContext& config_substitutions, LoadStrategy strategy, bool* is_bbl_3mf, bool* is_orca_3mf, Semver& file_version, Import3mfProgressFn proFn = nullptr, BBLProject *project = nullptr, int plate_id = 0);
+src/libslic3r/Format/bbs_3mf.cpp: bool load_gcode_3mf_from_stream(std::istream & data, Model& model, PlateDataPtrs& plate_data_list, DynamicPrintConfig& config, Semver& file_version);
+src/libslic3r/Format/bbs_3mf.cpp: bool _load_model_from_file(std::string filename, Model& model, PlateDataPtrs& plate_data_list, std::vector<Preset*>& project_presets, DynamicPrintConfig& config, ConfigSubstitutionContext& config_substitutions, Import3mfProgressFn proFn = nullptr,
+src/libslic3r/Format/bbs_3mf.cpp: void _extract_cut_information_from_archive(mz_zip_archive &archive, const mz_zip_archive_file_stat &stat, ConfigSubstitutionContext &config_substitutions);
+src/libslic3r/Format/bbs_3mf.cpp: void _extract_layer_config_ranges_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, ConfigSubstitutionContext& config_substitutions);
+src/libslic3r/Format/bbs_3mf.cpp: void _extract_print_config_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, DynamicPrintConfig& config, ConfigSubstitutionContext& subs_context, const std::string& archive_filename);
+src/libslic3r/Format/bbs_3mf.cpp: void _extract_project_config_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, DynamicPrintConfig& config, ConfigSubstitutionContext& subs_context, Model& model);
+src/libslic3r/Format/bbs_3mf.cpp: bool _generate_volumes_new(ModelObject& object, const std::vector<Component> &sub_objects, const ObjectMetadata::VolumeMetadataList& volumes, ConfigSubstitutionContext& config_substitutions);
+src/libslic3r/Format/bbs_3mf.cpp: ConfigSubstitutionContext& config_substitutions, LoadStrategy strategy, bool* is_bbl_3mf, bool* is_orca_3mf, Semver& file_version, Import3mfProgressFn proFn, BBLProject *project, int plate_id)
+src/libslic3r/Format/bbs_3mf.cpp: if (is_bbl_3mf) {
+src/libslic3r/Format/bbs_3mf.cpp: *is_bbl_3mf = m_is_bbl_3mf;
+src/libslic3r/Format/bbs_3mf.cpp: file_version = *m_orca_slicer_version;
+src/libslic3r/Format/bbs_3mf.cpp: file_version = *m_bambuslicer_generator_version;
+src/libslic3r/Format/bbs_3mf.cpp: bool _BBS_3MF_Importer::load_gcode_3mf_from_stream(std::istream &data, Model &model, PlateDataPtrs &plate_data_list, DynamicPrintConfig &config, Semver &file_version)
+src/libslic3r/Format/bbs_3mf.cpp: ConfigSubstitutionContext config_substitutions(ForwardCompatibilitySubstitutionRule::Disable);
+src/libslic3r/Format/bbs_3mf.cpp: ConfigSubstitutionContext& config_substitutions,
+src/libslic3r/Format/bbs_3mf.cpp: if (m_is_bbl_3mf) {
+src/libslic3r/Format/bbs_3mf.cpp: if (!m_is_bbl_3mf && !_is_published_3mf()) {
+src/libslic3r/Format/bbs_3mf.cpp: void _BBS_3MF_Importer::_extract_cut_information_from_archive(mz_zip_archive &archive, const mz_zip_archive_file_stat &stat, ConfigSubstitutionContext &config_substitutions)
+src/libslic3r/Format/bbs_3mf.cpp: void _BBS_3MF_Importer::_extract_print_config_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, DynamicPrintConfig& config, ConfigSubstitutionContext& config_substitutions, const std::string& archive_filename)
+src/libslic3r/Format/bbs_3mf.cpp: void _BBS_3MF_Importer::_extract_project_config_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, DynamicPrintConfig& config, ConfigSubstitutionContext& config_substitutions, Model& model)
+src/libslic3r/Format/bbs_3mf.cpp: ConfigSubstitutions config_substitutions = use_json? config.load_from_json(dest_file, Enable, key_values, reason) : config.load_from_ini(dest_file, Enable);
+src/libslic3r/Format/bbs_3mf.cpp: preset->loading_substitutions = new ConfigSubstitutions();
+src/libslic3r/Format/bbs_3mf.cpp: void _BBS_3MF_Importer::_extract_layer_config_ranges_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat, ConfigSubstitutionContext& config_substitutions)
+src/libslic3r/Format/bbs_3mf.cpp: if (!m_is_bbl_3mf && !_is_published_3mf()) {
+src/libslic3r/Format/bbs_3mf.cpp: if (m_is_bbl_3mf && boost::ends_with(m_curr_object->uuid, OBJECT_UUID_SUFFIX) && m_load_restore) {
+src/libslic3r/Format/bbs_3mf.cpp: } else if (m_curr_metadata_name == BBL_APPLICATION_TAG) {
+src/libslic3r/Format/bbs_3mf.cpp: if (boost::starts_with(m_curr_characters, "BambuStudio-")) {
+src/libslic3r/Format/bbs_3mf.cpp: m_is_bbl_3mf = true;
+src/libslic3r/Format/bbs_3mf.cpp: else if (boost::starts_with(m_curr_characters, "OrcaSlicer-")) {
+src/libslic3r/Format/bbs_3mf.cpp: m_is_bbl_3mf = true;
+src/libslic3r/Format/bbs_3mf.cpp: m_is_bbl_3mf = true;
+src/libslic3r/Format/bbs_3mf.cpp: if (m_is_bbl_3mf && boost::ends_with(current_object.uuid, OBJECT_UUID_SUFFIX)) {
+src/libslic3r/Format/bbs_3mf.cpp: bool _BBS_3MF_Importer::_generate_volumes_new(ModelObject& object, const std::vector<Component> &sub_objects, const ObjectMetadata::VolumeMetadataList& volumes, ConfigSubstitutionContext& config_substitutions)
+src/libslic3r/Format/bbs_3mf.cpp: bool _BBS_3MF_Importer::_generate_volumes(ModelObject& object, const Geometry& geometry, const ObjectMetadata::VolumeMetadataList& volumes, ConfigSubstitutionContext& config_substitutions)
+src/libslic3r/Format/bbs_3mf.cpp: if (!m_is_bbl_3mf && !_is_published_3mf()) {
+src/libslic3r/Format/bbs_3mf.cpp: if (is_bbl_3mf && boost::ends_with(current_object->uuid, OBJECT_UUID_SUFFIX) && top_importer->m_load_restore) {
+src/libslic3r/Format/bbs_3mf.cpp: is_bbl_3mf = true;
+src/libslic3r/Format/bbs_3mf.cpp: metadata_item_map.erase(BBL_APPLICATION_TAG);
+src/libslic3r/Format/bbs_3mf.cpp: metadata_item_map[BBL_APPLICATION_TAG] = (boost::format("%1%-%2%") % "BambuStudio" % SLIC3R_VERSION).str();
+src/libslic3r/Format/bbs_3mf.cpp: if (item.first == BBL_APPLICATION_TAG && !m_minimal_published) {
+src/libslic3r/Format/bbs_3mf.cpp: stream << " <" << SLICE_HEADER_ITEM_TAG << " " << KEY_ATTR << "=\"" << "OrcaSlicer-Version" << "\" " << VALUE_ATTR << "=\"" << SoftFever_VERSION << "\"/>\n";
+src/libslic3r/Format/bbs_3mf.cpp: bool load_bbs_3mf(const char* path, DynamicPrintConfig* config, ConfigSubstitutionContext* config_substitutions, Model* model, PlateDataPtrs* plate_data_list, std::vector<Preset*>* project_presets,
+src/libslic3r/Format/bbs_3mf.cpp: bool* is_bbl_3mf, bool* is_orca_3mf, Semver* file_version, Import3mfProgressFn proFn, LoadStrategy strategy, BBLProject *project, int plate_id)
+src/libslic3r/Format/bbs_3mf.cpp: bool res = importer.load_model_from_file(path, *model, *plate_data_list, *project_presets, *config, *config_substitutions, strategy, is_bbl_3mf, is_orca_3mf, *file_version, proFn, project, plate_id);
+src/libslic3r/Format/bbs_3mf.cpp: bool load_gcode_3mf_from_stream(std::istream &data, DynamicPrintConfig *config, Model *model, PlateDataPtrs *plate_data_list, Semver *file_version)
+src/libslic3r/Format/bbs_3mf.cpp: bool res = importer.load_gcode_3mf_from_stream(data, *model, *plate_data_list, *config, *file_version);
+src/libslic3r/Model.cpp: ConfigSubstitutionContext* config_substitutions,
+src/libslic3r/Model.cpp: Semver* file_version,
+src/libslic3r/Model.cpp: ConfigSubstitutionContext temp_config_substitutions_context(ForwardCompatibilitySubstitutionRule::EnableSilent);
+src/libslic3r/Model.cpp: if (file_version == nullptr)
+src/libslic3r/Model.cpp: file_version = &temp_version;
+src/libslic3r/Model.cpp: result = load_bbs_3mf(input_file.c_str(), config, config_substitutions, &model, plate_data, project_presets, is_xxx, nullptr, file_version, proFn, options, project, plate_id);
+src/libslic3r/Model.cpp: Model Model::read_from_archive(const std::string& input_file, DynamicPrintConfig* config, ConfigSubstitutionContext* config_substitutions, En3mfType& out_file_type, LoadStrategy options,
+src/libslic3r/Model.cpp: PlateDataPtrs* plate_data, std::vector<Preset*>* project_presets, Semver* file_version, Import3mfProgressFn proFn, BBLProject *project)
+src/libslic3r/Model.cpp: bool is_bbl_3mf = false;
+src/libslic3r/Model.cpp: out_file_type = En3mfType::From_Prusa;
+src/libslic3r/Model.cpp: result = load_bbs_3mf(input_file.c_str(), config, config_substitutions, &model, plate_data, project_presets, &is_bbl_3mf, &is_orca_3mf, file_version, proFn, options, project);
+src/libslic3r/Model.cpp: result = load_amf(input_file.c_str(), config, config_substitutions, &model, &is_bbl_3mf);
+src/libslic3r/Model.cpp: if (out_file_type != En3mfType::From_Prusa) {
+src/libslic3r/Model.cpp: out_file_type = En3mfType::From_Orca;
+src/libslic3r/Model.cpp: out_file_type = is_bbl_3mf ? En3mfType::From_BBS : En3mfType::From_Other;
+src/slic3r/GUI/Plater.cpp: static void log_substitutions(const ConfigSubstitutions& substitutions, const std::string& source)
+src/slic3r/GUI/Plater.cpp: for (const ConfigSubstitution& substitution : substitutions)
+src/slic3r/GUI/Plater.cpp: static void log_substitutions(const PresetsConfigSubstitutions& substitutions, const std::string& source)
+src/slic3r/GUI/Plater.cpp: for (const PresetConfigSubstitutions& preset : substitutions)
+src/slic3r/GUI/Plater.cpp: Semver file_version;
+src/slic3r/GUI/Plater.cpp: En3mfType en_3mf_file_type = En3mfType::From_BBS;
+src/slic3r/GUI/Plater.cpp: ConfigSubstitutionContext config_substitutions{ForwardCompatibilitySubstitutionRule::Enable};
+src/slic3r/GUI/Plater.cpp: &file_version,
+src/slic3r/GUI/Plater.cpp: << boost::format(", plate_data.size %1%, project_preset.size %2%, is_bbs_or_orca_3mf %3%, file_version %4% \n") % plate_data.size() %
+src/slic3r/GUI/Plater.cpp: project_presets.size() % (en_3mf_file_type == En3mfType::From_BBS || en_3mf_file_type == En3mfType::From_Orca) % file_version.to_string();
+src/slic3r/GUI/Plater.cpp: ConfigSubstitutions payload_substitutions =
+src/slic3r/GUI/Plater.cpp: config_loaded.load_from_ini_string(payload_it->second, ForwardCompatibilitySubstitutionRule::Enable);
+src/slic3r/GUI/Plater.cpp: const bool is_bambu_studio_project = en_3mf_file_type == En3mfType::From_BBS && file_version > Semver(2, 3, 2);
+src/slic3r/GUI/Plater.cpp: if (en_3mf_file_type == En3mfType::From_Prusa) {
+src/slic3r/GUI/Plater.cpp: else if (en_3mf_file_type == En3mfType::From_Orca) {
+src/slic3r/GUI/Plater.cpp: if (load_config && !config_loaded.empty() && (file_version < app_version) && file_version == Semver("2.3.1-alpha")) {
+src/slic3r/GUI/Plater.cpp: } else if (load_config && (file_version > app_version)) {
+src/slic3r/GUI/Plater.cpp: file_version.to_string_sf(), std::string(SLIC3R_APP_FULL_NAME), app_version.to_string_sf());
+src/slic3r/GUI/Plater.cpp: if (file_version.min() != app_version.min()) {
+src/slic3r/GUI/Plater.cpp: file_version.to_string_sf(), std::string(SLIC3R_APP_FULL_NAME), app_version.to_string_sf());
+src/slic3r/GUI/Plater.cpp: skip_project_config(file_version < app_version ? msg_old_orca_geometry : wxString());
+src/slic3r/GUI/Plater.cpp: else if (en_3mf_file_type == En3mfType::From_BBS) {
+src/slic3r/GUI/Plater.cpp: if (load_config && !config_loaded.empty() && (file_version == Semver("2.3.1-alpha"))) {
+src/slic3r/GUI/Plater.cpp: BOOST_LOG_TRIVIAL(info) << "BambuStudio " << file_version.to_string() << " project " << path.string()
+src/slic3r/GUI/Plater.cpp: else if (en_3mf_file_type == En3mfType::From_Other) {
+src/slic3r/GUI/Plater.cpp: if (en_3mf_file_type == En3mfType::From_Prusa || (load_model && !load_config)) {
+src/slic3r/GUI/Plater.cpp: Semver old_version(1, 5, 9);
+src/slic3r/GUI/Plater.cpp: if ((en_3mf_file_type == En3mfType::From_BBS || en_3mf_file_type == En3mfType::From_Orca) && (file_version < old_version) && !published_config.published && load_model && load_config && !config_loaded.empty()) {
+src/slic3r/GUI/Plater.cpp: PresetsConfigSubstitutions preset_substitutions;
+src/slic3r/GUI/Plater.cpp: preset_substitutions = preset_bundle.load_project_embedded_presets(project_presets, ForwardCompatibilitySubstitutionRule::Enable);
+src/slic3r/GUI/Plater.cpp: Semver old_version3(2, 0, 0);
+src/slic3r/GUI/Plater.cpp: if ((en_3mf_file_type == En3mfType::From_BBS || en_3mf_file_type == En3mfType::From_Orca) && !published_config.published && file_version < old_version3) {
+src/slic3r/GUI/Plater.cpp: std::vector<std::string> &diff_settings = config.option<ConfigOptionStrings>("different_settings_to_system", true)->values;
+src/slic3r/GUI/Plater.cpp: preset_bundle->load_config_model(filename.string(), std::move(config), file_version, &published_config);
+src/slic3r/GUI/Plater.cpp: Semver file_version;
+src/slic3r/GUI/Plater.cpp: path.string(), nullptr, nullptr, strategy, &plate_data, &project_presets, &is_xxx, &file_version, nullptr,
+src/slic3r/GUI/Plater.cpp: PresetsConfigSubstitutions preset_substitutions;
+src/slic3r/GUI/Plater.cpp: preset_substitutions = preset_bundle.load_project_embedded_presets(project_presets, ForwardCompatibilitySubstitutionRule::Enable);
+src/slic3r/GUI/Plater.cpp: wxGetApp().preset_bundle->load_presets(*app_config, ForwardCompatibilitySubstitutionRule::EnableSilent);
+src/slic3r/GUI/Plater.cpp: ConfigSubstitutions substitutions;
+src/slic3r/GUI/Plater.cpp: file_config = preset_bundle->config_from_gcode(path, ForwardCompatibilitySubstitutionRule::Enable, substitutions);
+src/slic3r/GUI/Plater.cpp: _L("OrcaSlicer can't connect to %s. Please check if the printer is powered on and connected to the network."), printer_name);
+src/libslic3r/PresetBundle.cpp: out.erase("different_settings_to_system");
+src/libslic3r/PresetBundle.cpp: add_if_some_non_empty(std::move(inherits), "inherits_group");
+src/libslic3r/PresetBundle.cpp: opt->deserialize("nil",ForwardCompatibilitySubstitutionRule::Disable);
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule,
+src/libslic3r/PresetBundle.cpp: if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSystemSilent)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::EnableSilent;
+src/libslic3r/PresetBundle.cpp: else if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSilentDisableSystem)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::Disable;
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule, std::string &error)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::load_presets(AppConfig &config, ForwardCompatibilitySubstitutionRule substitution_rule,
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: Semver PresetBundle::get_vendor_profile_version(std::string vendor_name)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::load_project_embedded_presets(std::vector<Preset*> project_presets, ForwardCompatibilitySubstitutionRule substitution_rule)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: const PresetOrigin& origin, PresetsConfigSubstitutions& substitutions,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule substitution_rule, bool read_only = false)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::load_user_presets(std::string user, ForwardCompatibilitySubstitutionRule substitution_rule, bool read_only)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: return PresetsConfigSubstitutions();
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: substitutions, ForwardCompatibilitySubstitutionRule::Enable, true);
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::load_user_presets(AppConfig & config,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule substitution_rule)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: this->load_presets(*app_config, ForwardCompatibilitySubstitutionRule::Enable,
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::import_presets(std::vector<std::string> & files,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule rule,
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: bool PresetBundle::import_json_presets(PresetsConfigSubstitutions & substitutions,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule rule,
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions config_substitutions = config.load_from_json(file, rule, key_values, reason);
+src/libslic3r/PresetBundle.cpp: substitutions.push_back({name, collection->type(), PresetConfigSubstitutions::Source::UserFile, file, std::move(config_substitutions)});
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions PresetBundle::update_subscribed_presets(
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule substitution_rule)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: std::vector<std::string> inherits_values = config.option<ConfigOptionStrings>("inherits_group", true)->values;
+src/libslic3r/PresetBundle.cpp: bool has_different_settings_to_system = config.option("different_settings_to_system")?true:false;
+src/libslic3r/PresetBundle.cpp: if (has_different_settings_to_system)
+src/libslic3r/PresetBundle.cpp: different_values = config.option<ConfigOptionStrings>("different_settings_to_system", true)->values;
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, std::string> PresetBundle::load_system_presets_from_json(
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule, bool write_caches)
+src/libslic3r/PresetBundle.cpp: if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSystemSilent)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::EnableSilent;
+src/libslic3r/PresetBundle.cpp: else if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSilentDisableSystem)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::Disable;
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, std::string> PresetBundle::load_vendors(const std::vector<VendorSource>& vendors,
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule, bool allow_cache, const std::atomic<bool>* cancel,
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, std::string> PresetBundle::load_system_models_from_json(ForwardCompatibilitySubstitutionRule compatibility_rule)
+src/libslic3r/PresetBundle.cpp: if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSystemSilent)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::EnableSilent;
+src/libslic3r/PresetBundle.cpp: else if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSilentDisableSystem)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::Disable;
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, std::string> PresetBundle::load_system_filaments_json(ForwardCompatibilitySubstitutionRule compatibility_rule)
+src/libslic3r/PresetBundle.cpp: if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSystemSilent)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::EnableSilent;
+src/libslic3r/PresetBundle.cpp: else if (compatibility_rule == ForwardCompatibilitySubstitutionRule::EnableSilentDisableSystem)
+src/libslic3r/PresetBundle.cpp: compatibility_rule = ForwardCompatibilitySubstitutionRule::Disable;
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: out.erase("different_settings_to_system");
+src/libslic3r/PresetBundle.cpp: add_if_some_non_empty(std::move(inherits), "inherits_group");
+src/libslic3r/PresetBundle.cpp: add_if_some_non_empty(std::move(different_settings), "different_settings_to_system");
+src/libslic3r/PresetBundle.cpp: add_if_some_non_empty(std::move(inherits), "inherits_group");
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions PresetBundle::load_config_file(const std::string &path, ForwardCompatibilitySubstitutionRule compatibility_rule)
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions config_substitutions;
+src/libslic3r/PresetBundle.cpp: return ConfigSubstitutions{};
+src/libslic3r/PresetBundle.cpp: DynamicPrintConfig PresetBundle::config_from_gcode(const std::string &path, ForwardCompatibilitySubstitutionRule compatibility_rule,
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions &substitutions) const
+src/libslic3r/PresetBundle.cpp: void PresetBundle::load_config_file_config(const std::string &name_or_path, bool is_external, DynamicPrintConfig &&config, Semver file_version, bool selected, PublishedConfig *published_config)
+src/libslic3r/PresetBundle.cpp: std::vector<std::string> inherits_values = std::move(config.option<ConfigOptionStrings>("inherits_group", true)->values);
+src/libslic3r/PresetBundle.cpp: bool has_different_settings_to_system = config.option("different_settings_to_system")?true:false;
+src/libslic3r/PresetBundle.cpp: std::vector<std::string> different_values = std::move(config.option<ConfigOptionStrings>("different_settings_to_system", true)->values);
+src/libslic3r/PresetBundle.cpp: is_external, &name, &name_or_path, file_version, selected]
+src/libslic3r/PresetBundle.cpp: presets.load_external_preset(name_or_path, name, config.opt_string(key, true), config, different_keys, PresetCollection::LoadAndSelect::Always, file_version, filament_id);
+src/libslic3r/PresetBundle.cpp: presets.load_preset(presets.path_from_name(name, inherits.empty()), name, config, selected, file_version).save(nullptr);
+src/libslic3r/PresetBundle.cpp: loaded = this->filaments.load_external_preset(name_or_path, name, old_filament_profile_names->values.front(), config, filament_different_keys_set, PresetCollection::LoadAndSelect::Always, file_version, filament_id).first;
+src/libslic3r/PresetBundle.cpp: loaded= &this->filaments.load_preset(this->filaments.path_from_name(name, inherits.empty()), name, config, true, file_version);
+src/libslic3r/PresetBundle.cpp: auto [loaded, modified] = this->filaments.load_external_preset(name_or_path, name,
+src/libslic3r/PresetBundle.cpp: file_version,
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions&& substitutions, VendorInstall& install)
+src/libslic3r/PresetBundle.cpp: preset_name, presets_collection->type(), PresetConfigSubstitutions::Source::ConfigBundle,
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: VendorParse* parsed, bool complete, PresetsConfigSubstitutions& substitutions)
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, size_t> PresetBundle::load_vendor_configs_from_json(
+src/libslic3r/PresetBundle.cpp: ForwardCompatibilitySubstitutionRule compatibility_rule, const PresetBundle* base_bundle, bool allow_cache)
+src/libslic3r/PresetBundle.cpp: LoadConfigBundleAttributes flags, ForwardCompatibilitySubstitutionRule compatibility_rule, bool allow_cache)
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutionContext& substitution_context,
+src/libslic3r/PresetBundle.cpp: ConfigSubstitutionContext substitution_context { read.compatibility_rule };
+src/libslic3r/PresetBundle.cpp: std::pair<PresetsConfigSubstitutions, size_t> PresetBundle::install_vendor_read(VendorRead&& read, const PresetBundle* base_bundle)
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/PresetBundle.cpp: return std::make_pair(PresetsConfigSubstitutions{}, 0);
+src/libslic3r/PresetBundle.cpp: PresetsConfigSubstitutions substitutions;
+src/libslic3r/Preset.cpp: ForwardCompatibilitySubstitutionRule substitution_rule = ForwardCompatibilitySubstitutionRule::Disable;
+src/libslic3r/Preset.cpp: ConfigSubstitutions config_substitutions = config.load_from_json(file, substitution_rule, key_values, reason);
+src/libslic3r/Preset.cpp: cfg.update_non_diff_values_to_base_config(*base_config, cfg_keys, different_settings_list, extruder_id_name, extruder_variant_name, *key_set1, *key_set2);
+src/libslic3r/Preset.cpp: const PresetOrigin &load_origin, ForwardCompatibilitySubstitutionRule substitution_rule,
+src/libslic3r/Preset.cpp: ConfigSubstitutions config_substitutions = config.load_from_json(preset.file, substitution_rule, key_values, reason);
+src/libslic3r/Preset.cpp: out.substitutions.push_back({ preset.name, m_type, PresetConfigSubstitutions::Source::UserFile, preset.file, std::move(config_substitutions) });
+src/libslic3r/Preset.cpp: PresetsConfigSubstitutions &substitutions,
+src/libslic3r/Preset.cpp: PresetsConfigSubstitutions& substitutions, ForwardCompatibilitySubstitutionRule substitution_rule,
+src/libslic3r/Preset.cpp: void PresetCollection::load_project_embedded_presets(std::vector<Preset*>& project_presets, const std::string& type, PresetsConfigSubstitutions& substitutions, ForwardCompatibilitySubstitutionRule rule)
+src/libslic3r/Preset.cpp: substitutions.push_back({ preset->name, m_type, PresetConfigSubstitutions::Source::ProjectFile, preset->name, std::move(*(preset->loading_substitutions))});
+src/libslic3r/Preset.cpp: bool PresetCollection::load_user_preset(std::string name, std::map<std::string, std::string> preset_values, PresetsConfigSubstitutions& substitutions, ForwardCompatibilitySubstitutionRule rule, const PresetOrigin &load_origin)
+src/libslic3r/Preset.cpp: ConfigSubstitutions config_substitutions = cloud_config.load_string_map(preset_values, rule);
+src/libslic3r/Preset.cpp: substitutions.push_back({ canonical_name, m_type, PresetConfigSubstitutions::Source::UserCloud, canonical_name, std::move(config_substitutions) });
+src/libslic3r/Preset.cpp: Preset& PresetCollection::load_preset(const std::string &path, const std::string &name, const DynamicPrintConfig &config, bool select, Semver file_version)
+src/libslic3r/Preset.cpp: return this->load_preset(path, name, std::move(cfg), select, file_version);
+src/libslic3r/Preset.cpp: std::pair<Preset*, bool> PresetCollection::load_external_preset(
+src/libslic3r/Preset.cpp: const Semver file_version,
+src/libslic3r/Preset.cpp: BOOST_LOG_TRIVIAL(info) << "load_external_preset" << boost::format(": change preset %1% inherit %2% 's value to %3% 's values")%original_name %inherits %path;
+src/libslic3r/Preset.cpp: BOOST_LOG_TRIVIAL(info) << "load_external_preset" << boost::format(": change preset %1% 's value to %2% 's values")%original_name %path;
+src/libslic3r/Preset.cpp: preset.version = file_version;
+src/libslic3r/Preset.cpp: Preset& PresetCollection::load_preset(const std::string &path, const std::string &name, DynamicPrintConfig &&config, bool select, Semver file_version)
+src/libslic3r/Preset.cpp: if (file_version.valid())
+src/libslic3r/Preset.cpp: preset.version = file_version;
+src/libslic3r/Preset.cpp: PresetsConfigSubstitutions& substitutions, ForwardCompatibilitySubstitutionRule substitution_rule)
+src/libslic3r/Preset.cpp: ConfigSubstitutions config_substitutions = config.load_from_json(printer.file, substitution_rule, key_values, reason);
+src/libslic3r/Preset.cpp: substitutions.push_back({ name, Preset::TYPE_PHYSICAL_PRINTER, PresetConfigSubstitutions::Source::UserFile, printer.file, std::move(config_substitutions) });

@@ -322,4 +322,8 @@ details.log{background:#101113;border-color:var(--frame)}
 .foot a:hover{color:var(--ac)}
 .foot svg.i{width:14px;height:14px}
 .foot p{margin:8px 0 0}
+/* Hinweis auf neue Version */
+.upd{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:12px;background:#1b1d20;border:1px solid var(--frame2);box-shadow:0 12px 30px -10px rgb(0 0 0/.8);font-size:14px;animation:updIn .25s ease}
+.upd .btn{min-height:32px;padding:5px 12px}
+@keyframes updIn{from{transform:translateY(12px);opacity:0}}
 </style>

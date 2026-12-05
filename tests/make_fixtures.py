@@ -39,6 +39,28 @@ def png(w,h,rgb):
     ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
     return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
 
+def thumb(plate):
+    """Isometrische Vorschau der Platte (wie Bambu Studio sie speichert), mit Pillow gezeichnet."""
+    from PIL import Image, ImageDraw
+    W=256;img=Image.new('RGBA',(W,W),(0,0,0,0));d=ImageDraw.Draw(img)
+    hexrgb=lambda h:tuple(int(h[k:k+2],16) for k in (1,3,5))
+    shade=lambda c,f:tuple(max(0,min(255,int(v*f))) for v in c)
+    P=lambda x,y,z:(W/2+(x-y)*1.9,W*0.56+(x+y)*0.95-z*2.5)
+    def block(x,y,z,w,dd,h,col):
+        c=hexrgb(col);x0,y0=x-62,y-62
+        top=[P(x0,y0,z+h),P(x0+w,y0,z+h),P(x0+w,y0+dd,z+h),P(x0,y0+dd,z+h)]
+        left=[P(x0,y0+dd,z),P(x0+w,y0+dd,z),P(x0+w,y0+dd,z+h),P(x0,y0+dd,z+h)]
+        right=[P(x0+w,y0,z),P(x0+w,y0+dd,z),P(x0+w,y0+dd,z+h),P(x0+w,y0,z+h)]
+        for poly,f in ((left,.72),(right,.55),(top,1.0)):d.polygon(poly,fill=shade(c,f)+(255,),outline=shade(c,.35)+(255,))
+    C=COLORS
+    if plate==0:block(42,42,0,40,40,10,C[0]);block(52,52,10,20,20,10,C[1])
+    if plate==1:block(47,47,0,30,30,10,C[2]);block(47,47,10,30,30,10,C[3])
+    if plate==2:
+        block(22,37,0,50,50,10,C[4]);block(22,37,10,50,50,10,C[5]);block(22,37,20,50,50,10,C[6])
+        block(82,42,0,40,40,10,C[0]);block(92,52,10,20,20,10,C[1])
+    if plate==4:block(47,47,0,30,30,15,C[2])
+    buf=io.BytesIO();img.save(buf,'PNG',optimize=True);return buf.getvalue()
+
 cols=3  # 5 Platten -> 3 Spalten
 def origin(i): return ((i%cols)*BED[0]*(1+GAP),-(i//cols)*BED[1]*(1+GAP))
 
@@ -152,8 +174,9 @@ z.writestr('Metadata/custom_gcode_per_layer.xml',cg)
 z.writestr('Metadata/layer_config_ranges.xml',lcr)
 z.writestr('Metadata/brim_ear_points.txt',brim)
 z.writestr('Metadata/slice_info.config','<?xml version="1.0" encoding="UTF-8"?>\n<config/>')
-for i,c in enumerate([(226,83,60),(242,194,48),(47,143,91),None,(179,87,240)]):
-    if c:
-        for kind in ('plate','top','pick'):z.writestr(f'Metadata/{kind}_{i+1}.png',png(64,64,c))
+for i in range(5):
+    if i==3:continue  # leere Platte ohne Vorschaubild
+    z.writestr(f'Metadata/plate_{i+1}.png',thumb(i))
+    for kind in ('top','pick'):z.writestr(f'Metadata/{kind}_{i+1}.png',png(64,64,(40,40,40)))
 z.close()
 print('geschrieben:',OUT)

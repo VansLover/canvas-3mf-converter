@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ELEGOO-3D/ElegooSlicer
-          ref: 2d507e39a96ab9562b35d06b23ef5df8fe613297
+          ref: v1.5.3.5
           path: _slicers/elegoo
           sparse-checkout: |
             src/libslic3r/PrintConfig.cpp
