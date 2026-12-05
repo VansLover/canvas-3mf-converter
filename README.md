@@ -1,52 +1,54 @@
-# Canvas 3MF-Konverter
+# Canvas 3MF Converter
 
-Mehrfarbige Bambu-Lab-Projekte (MakerWorld / Bambu Studio, `.3mf`) für den **Elegoo Centauri Carbon mit Canvas** umwandeln – direkt im Browser, ohne Installation und ohne Upload.
+Convert multicolour Bambu Lab projects (MakerWorld / Bambu Studio, `.3mf`) for the **Elegoo Centauri Carbon with Canvas**. Everything runs in your browser, with nothing to install and nothing uploaded.
 
-**➜ Direkt benutzen:** https://vanslover.github.io/canvas-3mf-converter/
+**➜ Use it now:** https://vanslover.github.io/canvas-3mf-converter/
 
-![Bildschirmfoto des Konverters](docs/screenshot.png)
+Available in English and German (switch at the top right).
 
-## Was der Konverter macht
+![Screenshot of the converter](docs/screenshot.png)
 
-- **Farben auf 4 Canvas-Slots verteilen:** Bemalung, Farbwechsel nach Höhe und Teilefarben bleiben erhalten. Hat ein Projekt mehr als 4 Farben, werden ähnliche Farben zusammengelegt. Die Zuordnung lässt sich von Hand ändern.
-- **Platte für Platte:** Mehrplatten-Projekte mit zusammen mehr als 4 Farben werden einzeln umgewandelt, jede Platte mit eigener Slot-Zuordnung.
-- **Fertig eingestellt für den Slicer:** Drucker, Druckprofil und Elegoo-Filamentprofile sind in der Datei schon gewählt. Schichthöhe und die Werte, die der Designer selbst geändert hat (Wände, Füllung, Stützen, Brim …), werden übernommen.
-- **Keine Bambu-Dialoge:** Die Datei öffnet sich als normales Projekt, ohne „Load Whole File / Load Model Only“, Versionswarnungen oder Werte-Ersetzungen.
-- **Zwei Ziele:**
-  - **Elegoo Slicer** (Original-Firmware)
-  - **OrcaSlicer mit [COSMOS](https://github.com/OpenCentauri/cosmos)-Firmware**, mit dem COSMOS-Druckerprofil (AFC, `PRINT_START`/`PRINT_END`). Eigene Orca-Druckerprofile lassen sich laden.
-- **Mittig auf dem Bett:** Modelle werden auf dem 256 × 256 mm großen Bett zentriert. Ob alles passt, wird geprüft.
-- **Prüfprotokoll:** Jede Umwandlung wird nach dem Schreiben erneut gelesen und kontrolliert.
+## What it does
 
-## Benutzung
+- **Maps colours to the 4 Canvas slots:** Painting, colour changes by height and part colours are preserved. If a project has more than 4 colours, similar colours are merged. You can change the assignment by hand.
+- **Plate by plate:** Multi-plate projects with more than 4 colours in total are converted one plate at a time, each with its own slot assignment.
+- **Ready for the slicer:** Printer, process profile and Elegoo filament profiles are already selected in the file. The layer height and the settings the designer changed (walls, infill, supports, brim …) are carried over.
+- **No Bambu dialogs:** The file opens as a regular project, without “Load Whole File / Load Model Only”, version warnings or value substitutions.
+- **Two targets:**
+  - **Elegoo Slicer** (stock firmware)
+  - **OrcaSlicer with [COSMOS](https://github.com/OpenCentauri/cosmos) firmware**, using the COSMOS printer profile (AFC, `PRINT_START`/`PRINT_END`). You can load your own Orca printer profiles.
+- **Centred on the bed:** Models are centred on the 256 × 256 mm bed, and the tool checks that everything fits.
+- **Check log:** Every conversion is read back after writing and verified.
 
-1. `.3mf` von MakerWorld herunterladen oder in Bambu Studio mit „Projekt speichern“ sichern.
-2. Datei in den Konverter ziehen, Farben und Elegoo-Material den Slots zuordnen.
-3. Slicer wählen und **Umwandeln und herunterladen**.
-4. Im Slicer **Projekt öffnen**, Filament 1–4 mit den Canvas-Slots 1–4 abgleichen, slicen.
+## How to use
 
-Die Seite läuft komplett lokal im Browser. Die Datei verlässt deinen Rechner nicht. `index.html` kann auch einfach heruntergeladen und per Doppelklick geöffnet werden.
+1. Download the `.3mf` from MakerWorld, or save it in Bambu Studio with “Save Project”.
+2. Drop the file into the converter and assign colours and Elegoo materials to the slots.
+3. Choose your slicer and click **Convert and download**.
+4. In the slicer use **Open Project**, check that filaments 1–4 match Canvas slots 1–4, then slice.
 
-## Unterstützt
+The page runs entirely in your browser; your file never leaves your computer. You can also download `index.html` and open it locally with a double-click.
 
-- Projekte aller Bambu-Lab-Drucker (A1 mini, A1, P1S, P2S, X1C, H2D …)
+## Supported
+
+- Projects from all Bambu Lab printers (A1 mini, A1, P1S, P2S, X1C, H2D …)
 - Elegoo Slicer 1.5, OrcaSlicer 2.4 / 2.5
-- Düsen 0,2 / 0,4 / 0,6 / 0,8 mm (Elegoo Slicer); COSMOS-Profil 0,4 mm
-- Aktuelle Versionen von Chrome, Edge, Firefox, Safari
+- Nozzles 0.2 / 0.4 / 0.6 / 0.8 mm (Elegoo Slicer); COSMOS profile 0.4 mm
+- Current versions of Chrome, Edge, Firefox and Safari
 
-## Hinweise
+## Notes
 
-- Das Ergebnis ersetzt kein Probeslicing: Bitte in der Vorschau prüfen, ob alle Farben stimmen.
-- Bei COSMOS ist Filament 1–4 fest T0–T3. Umsortieren geht über die COSMOS-Weboberfläche.
-- HueForge-Reliefs lösen im Slicer manchmal eine Warnung „schwebende Regionen“ aus. Die ist bei solchen Modellen meist eine Fehlmeldung – keine Stützen aktivieren.
+- The result is no substitute for a test slice: check in the preview that all colours are right.
+- With COSMOS, filaments 1–4 are always T0–T3. To reorder them, use the COSMOS web interface.
+- HueForge reliefs sometimes trigger a “floating regions” warning in the slicer. For these models it is usually a false alarm, so don't enable supports.
 
-## Lizenz und Danksagung
+## Licence and credits
 
-Dieses Projekt steht unter der **GNU Affero General Public License v3.0** (siehe [LICENSE](LICENSE)).
+This project is licensed under the **GNU Affero General Public License v3.0** (see [LICENSE](LICENSE)).
 
-Es enthält:
-- Profildaten (Drucker, Prozess, Filament) und Optionslisten aus [ElegooSlicer](https://github.com/ELEGOO-3D/ElegooSlicer) und [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) – beide AGPL-3.0
-- [JSZip](https://github.com/Stuk/jszip) (MIT) mit [pako](https://github.com/nodeca/pako) (MIT)
-- Start-, End- und Werkzeugwechsel-G-Code aus dem COSMOS-Profil von [OpenCentauri](https://github.com/OpenCentauri)
+It contains:
+- Profile data (printer, process, filament) and option lists from [ElegooSlicer](https://github.com/ELEGOO-3D/ElegooSlicer) and [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer), both AGPL-3.0
+- [JSZip](https://github.com/Stuk/jszip) (MIT) with [pako](https://github.com/nodeca/pako) (MIT)
+- Start, end and tool-change G-code from the COSMOS profile by [OpenCentauri](https://github.com/OpenCentauri)
 
-Kein offizielles Produkt von Elegoo oder Bambu Lab. Elegoo, Centauri Carbon und Canvas sind Marken von Elegoo; Bambu Lab, Bambu Studio und MakerWorld sind Marken von Bambu Lab. Die Namen werden nur verwendet, um die Kompatibilität zu beschreiben.
+This is not an official product of Elegoo or Bambu Lab. Elegoo, Centauri Carbon and Canvas are trademarks of Elegoo; Bambu Lab, Bambu Studio and MakerWorld are trademarks of Bambu Lab. The names are used only to describe compatibility.

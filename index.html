@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='1' y='7' width='42' height='15' rx='3' fill='%230d0e10' stroke='%233a3e44'/%3E%3Ccircle cx='22' cy='14.5' r='2' fill='%233fd47e'/%3E%3Crect x='2' y='22' width='40' height='6' rx='1' fill='%232a2d31'/%3E%3Cg stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 29v9' stroke='%23e2533c'/%3E%3Cpath d='M17 29v9' stroke='%23f2c230'/%3E%3Cpath d='M27 29v9' stroke='%232f8f5b'/%3E%3Cpath d='M35 29v9' stroke='%232f6fbe'/%3E%3C/g%3E%3C/svg%3E">
 <title>Canvas 3MF-Konverter</title>
+<meta name="description" content="Convert multicolor Bambu Lab 3MF projects for the Elegoo Centauri Carbon with Canvas · Mehrfarbige Bambu-3MF-Projekte für den Centauri Carbon mit Canvas umwandeln">
 <script>/*!
 
 JSZip v3.10.2 - A JavaScript class for generating and reading zip files
@@ -317,6 +318,12 @@ details.log{background:#101113;border-color:var(--frame)}
 }
 .cvs{width:40px;height:27px;flex:none;filter:drop-shadow(0 2px 6px rgb(0 0 0/.6))}
 .cvs circle[fill="var(--ac)"]{filter:drop-shadow(0 0 2px var(--ac))}
+/* Sprachumschalter */
+.lang{display:flex;border:1px solid var(--frame);border-radius:6px;overflow:hidden;margin-left:10px;flex:none}
+.lang button{all:unset;cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.08em;padding:4px 8px;color:var(--mu)}
+.lang button+button{border-left:1px solid var(--frame)}
+.lang button[aria-pressed="true"]{background:rgb(63 212 126/.14);color:var(--ac)}
+.lang button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 </style>
 
 </head>
@@ -343,55 +350,56 @@ details.log{background:#101113;border-color:var(--frame)}
   <path d="M19 6.3a3.4 3.4 0 0 0 0 4.4M25 6.3a3.4 3.4 0 0 1 0 4.4" fill="none" stroke="#9aa0a7" stroke-width=".7" stroke-linecap="round"/>
   <rect x="2" y="16" width="40" height="5" rx="1" fill="url(#knurl)" stroke="#3a3e44" stroke-width=".6"/>
   <g stroke-width="2.4" stroke-linecap="round"><path d="M9 22v6" stroke="#e2533c"/><path d="M17 22v6" stroke="#f2c230"/><path d="M27 22v6" stroke="#2f8f5b"/><path d="M35 22v6" stroke="#2f6fbe"/></g>
-</svg>Canvas 3MF <small>Konverter</small></div>
-  <div class="local" title="Die Datei wird nur in deinem Browser verarbeitet und nirgendwohin hochgeladen"><svg class="i"><use href="#i-lock"/></svg><span>Läuft lokal, nichts wird hochgeladen</span></div>
+</svg>Canvas 3MF <small data-t="brand">Konverter</small></div>
+  <div class="local" data-tt="localT" title="Die Datei wird nur in deinem Browser verarbeitet und nirgendwohin hochgeladen"><svg class="i"><use href="#i-lock"/></svg><span data-t="local">Läuft lokal, nichts wird hochgeladen</span></div>
+  <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
 </header>
 
 <main>
 <section class="door" aria-labelledby="ttl"><span class="door-label" aria-hidden="true">Centauri Carbon · Canvas</span>
-<h1 id="ttl">Mehrfarbige Bambu-Projekte für den Centauri Carbon mit Canvas</h1>
-<p class="lead">Öffne eine MakerWorld- oder Bambu-Studio-Datei (.3mf), ordne die Filamente den <b>vier Canvas-Slots</b> zu und lade die fertige Datei für den Elegoo Slicer oder für OrcaSlicer mit COSMOS-Firmware herunter. Drucker, Druckprofil und Elegoo-Filamente sind darin schon eingestellt. Bemalung, Farbwechsel nach Höhe und Teilefarben bleiben erhalten.</p>
-<p class="printers">Für Projekte aller Bambu-Lab-Drucker, zum Beispiel A1 mini, A1, P1S, P2S, X1C, H2D · erstellt für Elegoo Slicer 1.5 und OrcaSlicer 2.4/2.5</p>
+<h1 id="ttl" data-t="h1">Mehrfarbige Bambu-Projekte für den Centauri Carbon mit Canvas</h1>
+<p class="lead" data-t="lead">Öffne eine MakerWorld- oder Bambu-Studio-Datei (.3mf), ordne die Filamente den <b>vier Canvas-Slots</b> zu und lade die fertige Datei für den Elegoo Slicer oder für OrcaSlicer mit COSMOS-Firmware herunter. Drucker, Druckprofil und Elegoo-Filamente sind darin schon eingestellt. Bemalung, Farbwechsel nach Höhe und Teilefarben bleiben erhalten.</p>
+<p class="printers" data-t="printers">Für Projekte aller Bambu-Lab-Drucker, zum Beispiel A1 mini, A1, P1S, P2S, X1C, H2D · erstellt für Elegoo Slicer 1.5 und OrcaSlicer 2.4/2.5</p>
 </section>
 <div class="base" aria-hidden="true"></div>
 
 <div class="steps">
 
 <section class="step" id="st1" aria-labelledby="t1">
-  <div class="sh"><span class="sn"><span>1</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t1">Datei öffnen</h2></div>
+  <div class="sh"><span class="sn"><span>1</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t1" data-t="t1">Datei öffnen</h2></div>
   <div class="body">
     <input id="file" type="file" accept=".3mf,model/3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" class="sr" tabindex="-1" aria-hidden="true">
     <div id="drop" class="drop" role="button" tabindex="0" aria-describedby="dropHint">
       <span class="ico"><svg class="i"><use href="#i-up"/></svg></span>
       <span class="t1" id="dropT1">3MF-Datei hier ablegen oder <u>auswählen</u></span>
-      <span class="t2" id="dropHint">Am besten direkt von MakerWorld oder in Bambu Studio mit „Projekt speichern“ gesichert</span>
+      <span class="t2" id="dropHint" data-t="dropHint">Am besten direkt von MakerWorld oder in Bambu Studio mit „Projekt speichern“ gesichert</span>
     </div>
     <div id="fileRow" class="filerow" hidden>
       <span class="ico"><svg class="i"><use href="#i-file"/></svg></span>
       <div><div class="fn" id="fname"></div><div class="fm num" id="fmeta"></div></div>
-      <button class="btn ghost" id="change" type="button">Andere Datei</button>
+      <button class="btn ghost" id="change" type="button" data-t="change">Andere Datei</button>
     </div>
     <div id="err" class="alert" role="alert" hidden></div>
   </div>
 </section>
 
 <section class="step off" id="st2" aria-labelledby="t2">
-  <div class="sh"><span class="sn"><span>2</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t2">Farben und Material zuordnen</h2><span class="sm num" id="m2"></span></div>
+  <div class="sh"><span class="sn"><span>2</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t2" data-t="t2">Farben und Material zuordnen</h2><span class="sm num" id="m2"></span></div>
   <div class="body">
-    <div class="prow" id="plateRow" hidden style="margin-bottom:16px"><label for="plateSel">Druckplatte</label><div><select id="plateSel"></select><div class="keep" id="plateHelp" style="margin:4px 0 0"></div></div></div>
+    <div class="prow" id="plateRow" hidden style="margin-bottom:16px"><label for="plateSel" data-t="plate">Druckplatte</label><div><select id="plateSel"></select><div class="keep" id="plateHelp" style="margin:4px 0 0"></div></div></div>
     <dl class="facts" id="facts"></dl>
     <div class="grid2">
       <div>
-        <p class="lbl">Filamente im Projekt<button class="btn ghost" id="auto" type="button" title="Zuordnung neu berechnen"><svg class="i"><use href="#i-redo"/></svg>Automatisch</button></p>
+        <p class="lbl"><span data-t="filIn">Filamente im Projekt</span><button class="btn ghost" id="auto" type="button" data-tt="autoT" title="Zuordnung neu berechnen"><svg class="i"><use href="#i-redo"/></svg><span data-t="auto">Automatisch</span></button></p>
         <div class="fil" id="fil"></div>
       </div>
       <div>
-        <p class="lbl">Canvas-Slots – Spulenfarbe und Elegoo-Material</p>
+        <p class="lbl" data-t="slotsL">Canvas-Slots – Spulenfarbe und Elegoo-Material</p>
         <div class="slots" id="slots"></div>
       </div>
     </div>
     <div class="layers" id="barw" hidden>
-      <p class="lbl">Farben nach Höhe, von unten nach oben<span id="plateHint"></span></p>
+      <p class="lbl"><span data-t="byH">Farben nach Höhe, von unten nach oben</span><span id="plateHint"></span></p>
       <div id="bar" class="bar" role="img"></div>
       <div class="ticks mono" id="ticks"></div>
     </div>
@@ -399,19 +407,19 @@ details.log{background:#101113;border-color:var(--frame)}
 </section>
 
 <section class="step off" id="st3" aria-labelledby="t3">
-  <div class="sh"><span class="sn"><span>3</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t3">Umwandeln</h2></div>
+  <div class="sh"><span class="sn"><span>3</span><svg class="i"><use href="#i-ok"/></svg></span><h2 class="st" id="t3" data-t="t3">Umwandeln</h2></div>
   <div class="body">
     <div id="profBox">
     <div class="prof">
-      <div class="prow"><label for="target">Slicer</label><select id="target"><option value="elegoo">Elegoo Slicer (Original-Firmware)</option><option value="orca">OrcaSlicer mit COSMOS-Firmware</option></select></div>
-      <div class="prow"><span>Drucker</span><div><div class="val" id="pPrinter"></div>
-        <div id="cosmosRow" hidden><select id="cosmos" aria-label="COSMOS-Druckerprofil in OrcaSlicer"></select>
-          <button class="btn ghost" id="cosmosLoad" type="button" style="margin-top:6px">Anderes Orca-Druckerprofil laden …</button><input type="file" id="cosmosFile" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true">
+      <div class="prow"><label for="target">Slicer</label><select id="target"><option value="elegoo" data-t="optE">Elegoo Slicer (Original-Firmware)</option><option value="orca" data-t="optO">OrcaSlicer mit COSMOS-Firmware</option></select></div>
+      <div class="prow"><span data-t="printer">Drucker</span><div><div class="val" id="pPrinter"></div>
+        <div id="cosmosRow" hidden><select id="cosmos" data-ta="cosmosA" aria-label="COSMOS-Druckerprofil in OrcaSlicer"></select>
+          <button class="btn ghost" id="cosmosLoad" type="button" data-t="cosmosLoad" style="margin-top:6px">Anderes Orca-Druckerprofil laden …</button><input type="file" id="cosmosFile" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true">
           <div class="stat er" id="cosmosErr" hidden style="margin-top:6px"></div></div></div></div>
-      <p class="keep" id="orcaHint" hidden style="margin:0">Der Name muss genau so in OrcaSlicer existieren. Eigene Profile liegen unter <span class="mono">%APPDATA%\OrcaSlicer\user\…\machine</span> – die .json-Datei dort laden. Filament 1–4 entspricht T0–T3, also Canvas-Slot 1–4.</p>
-      <div class="prow"><label for="proc">Druckprofil</label><select id="proc"></select></div>
+      <p class="keep" id="orcaHint" hidden style="margin:0" data-t="orcaHint">Der Name muss genau so in OrcaSlicer existieren. Eigene Profile liegen unter <span class="mono">%APPDATA%\OrcaSlicer\user\…\machine</span> – die .json-Datei dort laden. Filament 1–4 entspricht T0–T3, also Canvas-Slot 1–4.</p>
+      <div class="prow"><label for="proc" data-t="proc">Druckprofil</label><select id="proc"></select></div>
     </div>
-    <label class="check"><input type="checkbox" id="keep" checked><span class="box"><svg class="i"><use href="#i-ok"/></svg></span><span><span class="lt">Einstellungen des Designers übernehmen</span><span class="ld">Schichthöhe, Wände, Füllung, Stützen, Brim und Bügeln aus dem Projekt. Temperaturen, Geschwindigkeiten und Druckerwerte kommen immer aus den Elegoo- bzw. COSMOS-Profilen.</span></span></label>
+    <label class="check"><input type="checkbox" id="keep" checked><span class="box"><svg class="i"><use href="#i-ok"/></svg></span><span><span class="lt" data-t="keepT">Einstellungen des Designers übernehmen</span><span class="ld" data-t="keepD">Schichthöhe, Wände, Füllung, Stützen, Brim und Bügeln aus dem Projekt. Temperaturen, Geschwindigkeiten und Druckerwerte kommen immer aus den Elegoo- bzw. COSMOS-Profilen.</span></span></label>
     <div class="keep" id="keepList" hidden></div>
     </div>
     <div class="sep"></div>
@@ -424,27 +432,31 @@ details.log{background:#101113;border-color:var(--frame)}
 </div>
 
 <section class="how" aria-labelledby="th">
-  <h2 id="th">Im Slicer öffnen</h2>
-  <ol class="howE">
+  <h2 id="th" data-t="th">Im Slicer öffnen</h2>
+  <ol class="howE" data-t="howE">
     <li><span>Im <b>Elegoo Slicer</b> „Projekt öffnen“ wählen und die Datei laden. Drucker, Druckprofil und Elegoo-Filamente sind schon eingestellt.</span></li>
     <li><span>Prüfen, dass Filament 1 bis 4 zu den Spulen in den Canvas-Slots 1 bis 4 passt</span></li>
     <li><span>Einmal slicen und in der Vorschau prüfen, ob alle Farben stimmen</span></li>
   </ol>
-  <ol class="howO" hidden>
+  <ol class="howO" hidden data-t="howO">
     <li><span>In <b>OrcaSlicer</b> „Projekt öffnen“ wählen. Dein COSMOS-Druckerprofil, das Druckprofil und die Elegoo-Filamente sind schon eingestellt.</span></li>
     <li><span>Filament 1 bis 4 ist T0 bis T3, also Canvas-Slot 1 bis 4. Zum Umsortieren den Druck in der COSMOS-Weboberfläche starten oder in Orca „Filamente synchronisieren“ nutzen.</span></li>
     <li><span>Slicen, in der Vorschau prüfen und über Moonraker an den Drucker senden</span></li>
   </ol>
-  <p>Vom Designer übernommene Werte zeigt der Slicer rot als geänderte Profilwerte an. Die Prüfungen im Protokoll sichern die Umwandlung ab. Ob deine Slicer-Version alles genauso liest, zeigt erst ein Probeslicing.</p>
+  <p data-t="howP">Vom Designer übernommene Werte zeigt der Slicer rot als geänderte Profilwerte an. Die Prüfungen im Protokoll sichern die Umwandlung ab. Ob deine Slicer-Version alles genauso liest, zeigt erst ein Probeslicing.</p>
 </section>
 </main>
 
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
+/* Sprache: gespeicherte Wahl, sonst Browsersprache (Deutsch für de-*, sonst Englisch) */
+let LANG=(()=>{try{const v=JSON.parse(localStorage.getItem("c3mf.lang"));if(v==="de"||v==="en")return v;}catch(e){}return /^de\b/i.test(navigator.language||"")?"de":"en";})();
+const tr=(d,e)=>LANG==="en"?e:d;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const de=(n,d=0)=>Number(n).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const de=(n,d=0)=>Number(n).toLocaleString(LANG==="en"?"en-US":"de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
 const plural=(n,a,b)=>de(n)+" "+(n===1?a:b);
+const pl=(n,a,b,c,d)=>LANG==="en"?plural(n,c,d):plural(n,a,b);
 const icon=(id,c="")=>`<svg class="i ${c}"><use href="#i-${id}"/></svg>`;
 const first=v=>Array.isArray(v)?v[0]:v;
 const PAINT=/\b(paint_color|mmu_segmentation)="([0-9A-Fa-f]+)"/g;
@@ -490,7 +502,7 @@ function xform(h,fn,a,b){
     const n=parseInt(h[i--],16);
     if(n&3){out.push(n);continue;}
     let s=n>>2;
-    if(s===3){let e;do{if(i<0)throw new Error("Ungültige Bemalungsdaten im Modell");e=parseInt(h[i--],16);s+=e;}while(e===15);}
+    if(s===3){let e;do{if(i<0)throw new Error(tr("Ungültige Bemalungsdaten im Modell","Invalid paint data in the model"));e=parseInt(h[i--],16);s+=e;}while(e===15);}
     const t=fn(s);
     if(a)a[s]=(a[s]||0)+1;
     if(b)b[t]=(b[t]||0)+1;
@@ -624,15 +636,15 @@ function bedCheck(){
   return viewPlates().map(({p,i})=>{const b=plateBox(i);if(!b)return {p,i,state:"none"};
     const d=plateDelta(i),w=b[1]-b[0],t=b[3]-b[2],h=b[5]-Math.min(0,b[4]);
     if(fitsCC(b,d))return {p,i,state:"ok",w,t,h};
-    return {p,i,state:"er",w,t,h,why:!onPlate(b)?"liegt im Original nicht auf der Platte":w>CC.w||t>CC.d?"Grundfläche größer als 256 × 256 mm":h>CC.h?"höher als 256 mm":"passt nicht auf das Bett"};});
+    return {p,i,state:"er",w,t,h,why:!onPlate(b)?tr("liegt im Original nicht auf der Platte","is not on the plate in the original"):w>CC.w||t>CC.d?tr("Grundfläche größer als 256 × 256 mm","footprint larger than 256 × 256 mm"):h>CC.h?tr("höher als 256 mm","taller than 256 mm"):tr("passt nicht auf das Bett","does not fit on the bed")};});
 }
 
 /* ---------- Farben ---------- */
 const hex7=c=>/^#[0-9a-f]{6}/i.test(c||"")?c.slice(0,7).toLowerCase():"#808080";
 const rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
 const dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
-const COLN=[["Schwarz",[20,20,20]],["Weiß",[245,245,245]],["Grau",[128,128,128]],["Rot",[200,30,30]],["Orange",[240,130,30]],["Gelb",[240,210,40]],["Grün",[40,150,60]],["Blau",[40,80,200]],["Hellblau",[100,180,230]],["Lila",[120,60,170]],["Rosa",[240,150,180]],["Braun",[120,75,40]],["Beige",[220,200,160]]];
-const colName=c=>{const x=rgb(c);let best=COLN[0],bd=1/0;for(const n of COLN){const d=Math.hypot(x[0]-n[1][0],x[1]-n[1][1],x[2]-n[1][2]);if(d<bd){bd=d;best=n;}}return best[0];};
+const COLN=[[["Schwarz","Black"],[20,20,20]],[["Weiß","White"],[245,245,245]],[["Grau","Grey"],[128,128,128]],[["Rot","Red"],[200,30,30]],[["Orange","Orange"],[240,130,30]],[["Gelb","Yellow"],[240,210,40]],[["Grün","Green"],[40,150,60]],[["Blau","Blue"],[40,80,200]],[["Hellblau","Light blue"],[100,180,230]],[["Lila","Purple"],[120,60,170]],[["Rosa","Pink"],[240,150,180]],[["Braun","Brown"],[120,75,40]],[["Beige","Beige"],[220,200,160]]];
+const colName=c=>{const x=rgb(c);let best=COLN[0],bd=1/0;for(const n of COLN){const d=Math.hypot(x[0]-n[1][0],x[1]-n[1][1],x[2]-n[1][2]);if(d<bd){bd=d;best=n;}}return tr(...best[0]);};
 /* Reinigungsmenge aus Farben, wie der Slicer sie ohne Messdaten schätzt (nur Ersatz, falls das Projekt keine Tabelle hat) */
 function flushRGB(a,b){
   const hsv=c=>{const[r,g,bl]=rgb(c).map(x=>x/255),mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),d=mx-mn;let h=0;if(d){h=mx===r?((g-bl)/d)%6:mx===g?(bl-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;}return [h,mx?d/mx:0,mx];};
@@ -654,7 +666,7 @@ function segs(p,pid){
   S.layers.filter(l=>l.type==="2"&&isFinite(l.z)&&(pid==null||l.pid===pid)).sort((a,b)=>a.z-b.z).forEach(l=>{if(l.z>z0)out.push({ex:cur,a:z0,b:l.z});z0=l.z;cur=l.ex||cur;});
   out.push({ex:cur,a:z0,b:null});return out;
 }
-const rg=i=>{if(!S.layers.length)return "";const r=S.segs.filter(s=>s.ex===i+1).map(s=>de(s.a,s.a%1?1:0)+"–"+(s.b==null?"Ende":de(s.b,s.b%1?1:0)+" mm"));return r.length?"Höhe "+r.join(", "):"";};
+const rg=i=>{if(!S.layers.length)return "";const r=S.segs.filter(s=>s.ex===i+1).map(s=>de(s.a,s.a%1?1:0)+"–"+(s.b==null?tr("Ende","end"):de(s.b,s.b%1?1:0)+" mm"));return r.length?tr("Höhe ","Height ")+r.join(", "):"";};
 
 /* Ansicht: ganze Datei (sel=-1) oder eine Platte – Zählwerte nur für das, was gedruckt wird */
 function applyView(){
@@ -743,6 +755,8 @@ const CARRY=["layer_height","initial_layer_print_height","wall_loops","top_shell
   "fuzzy_skin","fuzzy_skin_thickness","fuzzy_skin_point_distance","flush_into_infill","flush_into_objects","flush_into_support",
   "interface_shells","mmu_segmented_region_max_width","mmu_segmented_region_interlocking_depth","interlocking_beam"];
 const LABELS={layer_height:"Schichthöhe",initial_layer_print_height:"erste Schicht",wall_loops:"Wände",top_shell_layers:"obere Schichten",bottom_shell_layers:"untere Schichten",top_shell_thickness:"Dicke oben",bottom_shell_thickness:"Dicke unten",sparse_infill_density:"Fülldichte",sparse_infill_pattern:"Füllmuster",top_surface_pattern:"Muster oben",bottom_surface_pattern:"Muster unten",enable_support:"Stützen",support_type:"Stützart",support_style:"Stützstil",support_threshold_angle:"Stützwinkel",support_on_build_plate_only:"Stützen nur vom Bett",brim_type:"Brim",brim_width:"Brimbreite",ironing_type:"Bügeln",seam_position:"Naht",wall_generator:"Wandgenerator",wall_sequence:"Wandreihenfolge",ensure_vertical_shell_thickness:"vertikale Wanddicke",only_one_wall_top:"eine Wand oben",print_sequence:"Druckreihenfolge",spiral_mode:"Vasenmodus",fuzzy_skin:"Fuzzy Skin",raft_layers:"Raft",xy_hole_compensation:"Lochkompensation",xy_contour_compensation:"Konturkompensation",infill_direction:"Füllwinkel"};
+const LABELS_EN={layer_height:"layer height",initial_layer_print_height:"first layer",wall_loops:"walls",top_shell_layers:"top layers",bottom_shell_layers:"bottom layers",top_shell_thickness:"top thickness",bottom_shell_thickness:"bottom thickness",sparse_infill_density:"infill density",sparse_infill_pattern:"infill pattern",top_surface_pattern:"top pattern",bottom_surface_pattern:"bottom pattern",enable_support:"supports",support_type:"support type",support_style:"support style",support_threshold_angle:"support angle",support_on_build_plate_only:"supports on bed only",brim_type:"brim",brim_width:"brim width",ironing_type:"ironing",seam_position:"seam",wall_generator:"wall generator",wall_sequence:"wall order",ensure_vertical_shell_thickness:"vertical shell thickness",only_one_wall_top:"one wall on top",print_sequence:"print sequence",spiral_mode:"vase mode",fuzzy_skin:"fuzzy skin",raft_layers:"raft",xy_hole_compensation:"hole compensation",xy_contour_compensation:"contour compensation",infill_direction:"infill angle"};
+const lab=k=>(LANG==="en"?LABELS_EN:LABELS)[k]||k;
 /* Übernommen werden die Schichthöhe und die Werte, die der Designer in Bambu Studio selbst geändert hat
    (Bambu speichert sie in different_settings_to_system) – aber nur modellbezogene Einstellungen aus CARRY. */
 function designSettings(f,base){
@@ -775,34 +789,35 @@ function invalidate(){
 }
 function setGo(){
   const b=$("#go");
-  if(S.busy){b.disabled=true;b.setAttribute("aria-busy","true");b.innerHTML='<span class="spin" aria-hidden="true"></span><span>Wird umgewandelt …</span>';return;}
+  if(S.busy){b.disabled=true;b.setAttribute("aria-busy","true");b.innerHTML='<span class="spin" aria-hidden="true"></span><span>'+tr("Wird umgewandelt …","Converting …")+'</span>';return;}
   b.disabled=!S.file;b.removeAttribute("aria-busy");
-  b.innerHTML=S.out?icon("dl")+(S.outErr?"<span>Trotzdem herunterladen</span>":"<span>Erneut herunterladen</span>"):icon("dl")+"<span>Umwandeln und herunterladen</span>";
+  b.innerHTML=S.out?icon("dl")+"<span>"+(S.outErr?tr("Trotzdem herunterladen","Download anyway"):tr("Erneut herunterladen","Download again"))+"</span>":icon("dl")+"<span>"+tr("Umwandeln und herunterladen","Convert and download")+"</span>";
 }
 const mb=n=>n>=1048576?de(n/1048576,1)+" MB":de(Math.max(1,Math.round(n/1024)))+" KB";
-function showError(title,detail){
+function showError(get){
+  S.errGet=get;const [title,detail]=get();
   $("#err").innerHTML=icon("x")+`<div><b>${esc(title)}</b>${detail?esc(detail):""}</div>`;$("#err").hidden=false;
 }
 function friendly(e){
   const m=String(e&&e.message||e);
-  if(/zip|central directory|signature|corrupted/i.test(m))return ["Das ist keine gültige 3MF-Datei","Die Datei ließ sich nicht als Projekt öffnen. Lade sie bei MakerWorld neu herunter oder speichere sie in Bambu Studio erneut."];
-  if(/JSON/i.test(m))return ["Projekteinstellungen nicht lesbar","Die Datei Metadata/project_settings.config ist beschädigt."];
-  if(/DecompressionStream|atob/i.test(m))return ["Browser zu alt","Bitte eine aktuelle Version von Chrome, Edge, Firefox oder Safari verwenden."];
-  return ["Die Datei konnte nicht gelesen werden",m];
+  if(/zip|central directory|signature|corrupted/i.test(m))return [tr("Das ist keine gültige 3MF-Datei","This is not a valid 3MF file"),tr("Die Datei ließ sich nicht als Projekt öffnen. Lade sie bei MakerWorld neu herunter oder speichere sie in Bambu Studio erneut.","The file could not be opened as a project. Download it again from MakerWorld or save it again in Bambu Studio.")];
+  if(/JSON/i.test(m))return [tr("Projekteinstellungen nicht lesbar","Project settings unreadable"),tr("Die Datei Metadata/project_settings.config ist beschädigt.","The file Metadata/project_settings.config is damaged.")];
+  if(/DecompressionStream|atob/i.test(m))return [tr("Browser zu alt","Browser too old"),tr("Bitte eine aktuelle Version von Chrome, Edge, Firefox oder Safari verwenden.","Please use a current version of Chrome, Edge, Firefox or Safari.")];
+  return [tr("Die Datei konnte nicht gelesen werden","The file could not be read"),m];
 }
 
 /* ---------- Laden ---------- */
 async function load(file){
   if(S.busy)return;
   $("#err").hidden=true;
-  if(!/\.3mf$/i.test(file.name)){showError("Bitte eine .3mf-Datei wählen",`„${file.name}“ ist keine 3MF-Datei.`);return;}
+  if(!/\.3mf$/i.test(file.name)){showError(()=>[tr("Bitte eine .3mf-Datei wählen","Please choose a .3mf file"),tr(`„${file.name}“ ist keine 3MF-Datei.`,`“${file.name}” is not a 3MF file.`)]);return;}
   S.busy=true;const drop=$("#drop");drop.classList.add("busy");drop.setAttribute("aria-busy","true");
-  $("#dropT1").textContent=`Lese ${file.name} …`;drop.insertAdjacentHTML("beforeend",'<span class="prog" aria-hidden="true"></span>');
+  $("#dropT1").textContent=tr(`Lese ${file.name} …`,`Reading ${file.name} …`);drop.insertAdjacentHTML("beforeend",'<span class="prog" aria-hidden="true"></span>');
   try{
     await profReady;
     const zip=await JSZip.loadAsync(file);
     const pf=zip.file("Metadata/project_settings.config");
-    if(!pf)throw Object.assign(new Error(""),{ui:["Keine Farbzuordnung in der Datei","Die Datei enthält nur Geometrie ohne Bambu-Projektdaten. Öffne sie in Bambu Studio und speichere sie dort mit „Projekt speichern“."]});
+    if(!pf)throw Object.assign(new Error(""),{ui:()=>[tr("Keine Farbzuordnung in der Datei","No colour assignment in the file"),tr("Die Datei enthält nur Geometrie ohne Bambu-Projektdaten. Öffne sie in Bambu Studio und speichere sie dort mit „Projekt speichern“.","The file only contains geometry without Bambu project data. Open it in Bambu Studio and save it there with “Save Project”.")]});
     const settings=JSON.parse(await pf.async("string"));
     const st={},parts={},plates=[],oname={},objEx={},objParts={};let maxEx=1,first_=0,baseEx=1;
     const gcode=Object.keys(zip.files).filter(n=>/^Metadata\/plate_\d+\.gcode$/i.test(n)).length;
@@ -814,7 +829,7 @@ async function load(file){
     const mf=zip.file("Metadata/model_settings.config");
     if(mf){
       const doc=new DOMParser().parseFromString(await mf.async("string"),"application/xml");
-      if(doc.querySelector("parsererror"))throw Object.assign(new Error(""),{ui:["Modelleinstellungen nicht lesbar","Metadata/model_settings.config enthält einen XML-Fehler."]});
+      if(doc.querySelector("parsererror"))throw Object.assign(new Error(""),{ui:()=>[tr("Modelleinstellungen nicht lesbar","Model settings unreadable"),tr("Metadata/model_settings.config enthält einen XML-Fehler.","Metadata/model_settings.config contains an XML error.")]});
       const md=(el,k)=>{const m=Array.from(el.children).find(c=>c.tagName==="metadata"&&c.getAttribute("key")===k);return m?m.getAttribute("value"):null;};
       doc.querySelectorAll("plate").forEach(pl=>{const objs=new Set();pl.querySelectorAll("model_instance").forEach(mi=>{const v=md(mi,"object_id");if(v)objs.add(v);});plates.push({id:md(pl,"plater_id")||String(plates.length+1),name:md(pl,"plater_name")||"",objs});});
       doc.querySelectorAll("object").forEach(o=>{oname[o.getAttribute("id")]=md(o,"name")||("Objekt "+o.getAttribute("id"));});
@@ -859,50 +874,52 @@ async function load(file){
     if(S.plates.length>1&&S.used.size>4)S.sel=Math.max(0,S.plates.findIndex((p,i)=>!plateEmpty(i)));
     applyView();autoMap();
     $("#fname").textContent=file.name;
-    $("#fmeta").textContent=mb(file.size)+" · "+plural(S.N,"Filament","Filamente")+" · "+plural(S.plates.length,"Platte","Platten");
+    fileMeta();
     $("#drop").hidden=true;$("#fileRow").hidden=false;
     $("#result").hidden=true;$("#logw").hidden=true;
     render();renderProfile();setStep();setGo();
     ["#st2","#st3"].forEach((s,i)=>{const el=$(s);el.classList.remove("reveal");void el.offsetWidth;el.style.animationDelay=(i*50)+"ms";el.classList.add("reveal");});
-  }catch(e){const [t,d]=e.ui||friendly(e);showError(t,d);}
+  }catch(e){showError(e.ui||(()=>friendly(e)));}
   finally{
     S.busy=false;drop.classList.remove("busy");drop.removeAttribute("aria-busy");
-    $("#dropT1").innerHTML="3MF-Datei hier ablegen oder <u>auswählen</u>";drop.querySelector(".prog")?.remove();
+    dropText();drop.querySelector(".prog")?.remove();
     $("#file").value="";setGo();
   }
 }
 
 /* ---------- Darstellung ---------- */
+const dropText=()=>{$("#dropT1").innerHTML=tr("3MF-Datei hier ablegen oder <u>auswählen</u>","Drop a 3MF file here or <u>browse</u>");};
+const fileMeta=()=>{if(S.file)$("#fmeta").textContent=mb(S.file.size)+" · "+pl(S.N,"Filament","Filamente","filament","filaments")+" · "+pl(S.plates.length,"Platte","Platten","plate","plates");};
 function render(){
   const s=S.settings,tot=Object.entries(S.st).filter(([k])=>+k>0).reduce((a,[,v])=>a+v,0);
   const nCh=S.layers.filter(l=>l.type==="2"&&(S.sel<0||l.pid===S.plates[S.sel].id)).length;
   renderPlateSel();
-  const printer=String(s.printer_settings_id||s.printer_model||"unbekannt").replace(/\s+([\d.]+) nozzle$/i,(m,d)=>` (${d.replace(".",",")}‑mm‑Düse)`);
+  const printer=String(s.printer_settings_id||s.printer_model||tr("unbekannt","unknown")).replace(/\s+([\d.]+) nozzle$/i,(m,d)=>tr(` (${d.replace(".",",")}‑mm‑Düse)`,` (${d} mm nozzle)`));
   const bc=bedCheck(),bad=bc.filter(x=>x.state==="er");
   $("#facts").innerHTML=[
-    ["Erstellt für",printer],
-    ["Schichthöhe im Projekt",de(projectLH(),2)+" mm"],
-    ["Filamente",S.sel<0?S.N:`${S.used.size} von ${S.N} auf dieser Platte`],
-    ["Bemalte Flächen",tot?de(tot):"keine"],
-    ["Farbwechsel nach Höhe",nCh||"keine"],
-    ["Druckbett Centauri",bad.length?"passt nicht ("+bad.map(x=>"Platte "+x.p.id).join(", ")+")":bc.some(x=>x.state==="ok")?"passt, Modelle mittig":"nicht prüfbar"]
+    [tr("Erstellt für","Made for"),printer],
+    [tr("Schichthöhe im Projekt","Project layer height"),de(projectLH(),2)+" mm"],
+    [tr("Filamente","Filaments"),S.sel<0?S.N:tr(`${S.used.size} von ${S.N} auf dieser Platte`,`${S.used.size} of ${S.N} on this plate`)],
+    [tr("Bemalte Flächen","Painted faces"),tot?de(tot):tr("keine","none")],
+    [tr("Farbwechsel nach Höhe","Colour changes by height"),nCh||tr("keine","none")],
+    [tr("Druckbett Centauri","Centauri bed"),bad.length?tr("passt nicht (","does not fit (")+bad.map(x=>tr("Platte ","Plate ")+x.p.id).join(", ")+")":bc.some(x=>x.state==="ok")?tr("passt, Modelle mittig","fits, models centred"):tr("nicht prüfbar","cannot be checked")]
   ].map(([k,v])=>`<div><dt>${k}</dt><dd class="num">${esc(v)}</dd></div>`).join("");
   const nv=S.sel<0?S.N:S.used.size;
-  $("#m2").textContent=nv>4?`${nv} Filamente → 4 Slots`:"";
+  $("#m2").textContent=nv>4?tr(`${nv} Filamente → 4 Slots`,`${nv} filaments → 4 slots`):"";
   const opts=t=>[0,1,2,3].map(x=>`<option value="${x}"${t===x?" selected":""}>Slot ${x+1}</option>`).join("");
   const hidden=S.N-[...Array(S.N).keys()].filter(inView).length;
   $("#fil").innerHTML=S.colors.map((c,i)=>{
     if(!inView(i))return "";
     const p=S.parts[i+1]||0,g=S.st[i+1]||0,meta=[];
     if(S.names[i])meta.push(esc(S.names[i]));
-    if(p)meta.push(plural(p,"Teil","Teile"));
-    if(g)meta.push(de(g)+" bemalt");
+    if(p)meta.push(pl(p,"Teil","Teile","part","parts"));
+    if(g)meta.push(de(g)+tr(" bemalt"," painted"));
     const r=rg(i);if(r)meta.push(r);
-    if(!p&&!g&&!r)meta.push("im Modell nicht verwendet");
+    if(!p&&!g&&!r)meta.push(tr("im Modell nicht verwendet","not used in the model"));
     return `<div class="frow"><span class="spool" style="background:${c}"></span>
       <div><div class="nm">Filament ${i+1}${S.types[i]?" · "+esc(S.types[i]):""}<span class="mono">${c.toUpperCase()}</span></div><div class="mt">${meta.join(" · ")}</div></div>
-      <select data-i="${i}" aria-label="Canvas-Slot für Filament ${i+1}">${opts(S.map[i])}</select></div>`;
-  }).join("")+(hidden?`<p class="keep" style="margin:10px 0 0">${plural(hidden,"weiteres Filament wird","weitere Filamente werden")} nur auf anderen Platten verwendet.</p>`:"");
+      <select data-i="${i}" aria-label="${tr("Canvas-Slot für Filament","Canvas slot for filament")} ${i+1}">${opts(S.map[i])}</select></div>`;
+  }).join("")+(hidden?`<p class="keep" style="margin:10px 0 0">${tr(plural(hidden,"weiteres Filament wird","weitere Filamente werden")+" nur auf anderen Platten verwendet.",plural(hidden,"more filament is","more filaments are")+" only used on other plates.")}</p>`:"");
   document.querySelectorAll("#fil select").forEach(el=>el.onchange=()=>{const t=+el.value,old=S.map[+el.dataset.i];S.map[+el.dataset.i]=t;[t,old].forEach(x=>{S.edited[x]=false;S.matEdited[x]=false;});slots();renderSlots();bar();invalidate();const sw=document.querySelector(`#slots .slot[data-t="${t}"] .sw-wrap`);if(sw){sw.classList.remove("pulse");void sw.offsetWidth;sw.classList.add("pulse");}});
   slots();renderSlots();bar();
 }
@@ -911,9 +928,9 @@ function plateColors(i){const keep=S.sel;S.sel=i;applyView();const n=S.used.size
 function renderPlateSel(){
   const row=$("#plateRow");row.hidden=S.plates.length<2;if(row.hidden)return;
   const all=plateColors(-1);
-  $("#plateSel").innerHTML=S.plates.map((p,i)=>{const n=plateColors(i),empty=plateEmpty(i);return `<option value="${i}"${S.sel===i?" selected":""}${empty?" disabled":""}>Platte ${esc(p.id)}${p.name?" · "+esc(p.name):""} – ${empty?"leer":plural(n,"Farbe","Farben")+(n>4?" (wird zusammengelegt)":"")}</option>`;}).join("")+
-    `<option value="-1"${S.sel<0?" selected":""}>Alle Platten in einer Datei – ${plural(all,"Farbe","Farben")}${all>4?" (wird zusammengelegt)":""}</option>`;
-  $("#plateHelp").textContent=S.sel<0?(all>4?"Alle Platten teilen sich dann dieselben 4 Slots – besser Platte für Platte umwandeln.":"Alle Platten mit denselben 4 Slots in einer Datei."):"Nur diese Platte kommt in die Datei, mit eigener Slot-Zuordnung. Danach die nächste Platte wählen.";
+  $("#plateSel").innerHTML=S.plates.map((p,i)=>{const n=plateColors(i),empty=plateEmpty(i);return `<option value="${i}"${S.sel===i?" selected":""}${empty?" disabled":""}>${tr("Platte","Plate")} ${esc(p.id)}${p.name?" · "+esc(p.name):""} – ${empty?tr("leer","empty"):pl(n,"Farbe","Farben","colour","colours")+(n>4?tr(" (wird zusammengelegt)"," (will be merged)"):"")}</option>`;}).join("")+
+    `<option value="-1"${S.sel<0?" selected":""}>${tr("Alle Platten in einer Datei","All plates in one file")} – ${pl(all,"Farbe","Farben","colour","colours")}${all>4?tr(" (wird zusammengelegt)"," (will be merged)"):""}</option>`;
+  $("#plateHelp").textContent=S.sel<0?(all>4?tr("Alle Platten teilen sich dann dieselben 4 Slots – besser Platte für Platte umwandeln.","All plates then share the same 4 slots – better convert plate by plate."):tr("Alle Platten mit denselben 4 Slots in einer Datei.","All plates with the same 4 slots in one file.")):tr("Nur diese Platte kommt in die Datei, mit eigener Slot-Zuordnung. Danach die nächste Platte wählen.","Only this plate goes into the file, with its own slot assignment. Then choose the next plate.");
 }
 function matOptions(sel){
   const groups={};
@@ -927,14 +944,14 @@ function renderSlots(){
     let warn="";
     if(src.length>1){
       const far=[];for(let a=0;a<src.length;a++)for(let b=a+1;b<src.length;b++)if(dist(S.colors[src[a]],S.colors[src[b]])>60)far.push(src[a],src[b]);
-      if(far.length){const u=[...new Set(far)];warn+=`<div class="warn">${icon("warn")}<span>${[...new Set(u.map(i=>colName(S.colors[i])))].join(", ").replace(/, ([^,]*)$/," und $1")} werden in einer Farbe gedruckt</span></div>`;}
+      if(far.length){const u=[...new Set(far)];warn+=`<div class="warn">${icon("warn")}<span>${[...new Set(u.map(i=>colName(S.colors[i])))].join(", ").replace(/, ([^,]*)$/,tr(" und $1"," and $1"))}${tr(" werden in einer Farbe gedruckt"," will be printed in one colour")}</span></div>`;}
     }
     const bi=best(t);
-    if(bi>=0&&!S.matEdited[t]){const g=guessMat(S.types[bi],S.names[bi]);if(!g.exact&&!store.get("matPref",{})[g.name])warn+=`<div class="warn">${icon("warn")}<span>Kein Elegoo-Profil für ${esc(S.types[bi]||"dieses Material")} – bitte passend wählen</span></div>`;}
-    const srcHtml=src.length?src.map(i=>`<span class="chip"><span class="spool sm" style="background:${S.colors[i]}"></span>Filament ${i+1}</span>`).join(""):"Nicht belegt";
-    return `<div class="slot${src.length?"":" empty"}" data-t="${t}"><span class="sw-wrap"><input class="sw-in" type="color" data-t="${t}" value="${S.slot[t]}" aria-label="Spulenfarbe Slot ${t+1}"></span>
+    if(bi>=0&&!S.matEdited[t]){const g=guessMat(S.types[bi],S.names[bi]);if(!g.exact&&!store.get("matPref",{})[g.name])warn+=`<div class="warn matwarn">${icon("warn")}<span>${tr("Kein Elegoo-Profil für","No Elegoo profile for")} ${esc(S.types[bi]||tr("dieses Material","this material"))} – ${tr("bitte passend wählen","please choose a matching one")}</span></div>`;}
+    const srcHtml=src.length?src.map(i=>`<span class="chip"><span class="spool sm" style="background:${S.colors[i]}"></span>Filament ${i+1}</span>`).join(""):tr("Nicht belegt","Not used");
+    return `<div class="slot${src.length?"":" empty"}" data-t="${t}"><span class="sw-wrap"><input class="sw-in" type="color" data-t="${t}" value="${S.slot[t]}" aria-label="${tr("Spulenfarbe Slot","Spool colour slot")} ${t+1}"></span>
       <div><div class="nm">Slot ${t+1}<span class="mono">${S.slot[t].toUpperCase()}</span></div><div class="src">${srcHtml}</div>${warn}
-      <select class="mat" data-t="${t}" aria-label="Elegoo-Materialprofil für Slot ${t+1}">${matOptions(S.mat[t])}</select></div></div>`;
+      <select class="mat" data-t="${t}" aria-label="${tr("Elegoo-Materialprofil für Slot","Elegoo material profile for slot")} ${t+1}">${matOptions(S.mat[t])}</select></div></div>`;
   }).join("");
   document.querySelectorAll("#slots input").forEach(el=>{
     el.oninput=()=>{const t=+el.dataset.t;S.slot[t]=el.value;S.edited[t]=true;el.closest(".slot").querySelector(".nm .mono").textContent=el.value.toUpperCase();bar();invalidate();};
@@ -942,7 +959,7 @@ function renderSlots(){
   document.querySelectorAll("#slots select.mat").forEach(el=>{
     el.onchange=()=>{const t=+el.dataset.t;S.mat[t]=el.value;S.matEdited[t]=true;
       /* Wahl merken: nächstes Mal wird für dasselbe Bambu-Material dieses Elegoo-Profil vorgeschlagen */
-      const bi=best(t);if(bi>=0){const g=guessMat(S.types[bi],S.names[bi]).name,pr=store.get("matPref",{});if(el.value===g)delete pr[g];else pr[g]=el.value;store.set("matPref",pr);}el.closest(".slot").querySelectorAll(".warn").forEach(w=>{if(/Elegoo-Profil/.test(w.textContent))w.remove();});invalidate();};
+      const bi=best(t);if(bi>=0){const g=guessMat(S.types[bi],S.names[bi]).name,pr=store.get("matPref",{});if(el.value===g)delete pr[g];else pr[g]=el.value;store.set("matPref",pr);}el.closest(".slot").querySelectorAll(".matwarn").forEach(w=>w.remove());invalidate();};
   });
 }
 function bar(){
@@ -950,11 +967,11 @@ function bar(){
   const ids=[...new Set(S.layers.filter(l=>l.type==="2").map(l=>l.pid))];
   const p=S.sel>=0?S.plates[S.sel]:ids.length?S.plates.find(x=>x.id===ids[0]):S.plates[0],sg=S.layers.length?segs(p,p&&p.id):S.segs;
   $("#barw").hidden=sg.length<2;if(sg.length<2)return;
-  $("#plateHint").textContent=S.plates.length>1&&p?` · Platte ${p.id}`:"";
+  $("#plateHint").textContent=S.plates.length>1&&p?` · ${tr("Platte","Plate")} ${p.id}`:"";
   const fin=sg.filter(s=>s.b!=null),avg=fin.reduce((a,s)=>a+s.b-s.a,0)/Math.max(1,fin.length);
-  $("#bar").innerHTML=sg.map(s=>{const t=S.map[(s.ex||1)-1]??0;return `<i title="Slot ${t+1}: ${de(s.a,1)} – ${s.b==null?"Ende":de(s.b,1)+" mm"}" style="flex:${Math.max(s.b==null?avg:s.b-s.a,0.05)};background:${S.slot[t]}"></i>`;}).join("");
-  $("#bar").setAttribute("aria-label","Farbreihenfolge: "+sg.map(s=>"Slot "+((S.map[(s.ex||1)-1]??0)+1)).join(", dann "));
-  $("#ticks").innerHTML=["0 mm",...fin.map(s=>de(s.b,s.b%1?1:0)+" mm"),"Ende"].map(x=>`<span>${x}</span>`).join("");
+  $("#bar").innerHTML=sg.map(s=>{const t=S.map[(s.ex||1)-1]??0;return `<i title="Slot ${t+1}: ${de(s.a,1)} – ${s.b==null?tr("Ende","end"):de(s.b,1)+" mm"}" style="flex:${Math.max(s.b==null?avg:s.b-s.a,0.05)};background:${S.slot[t]}"></i>`;}).join("");
+  $("#bar").setAttribute("aria-label",tr("Farbreihenfolge: ","Colour order: ")+sg.map(s=>"Slot "+((S.map[(s.ex||1)-1]??0)+1)).join(tr(", dann ",", then ")));
+  $("#ticks").innerHTML=["0 mm",...fin.map(s=>de(s.b,s.b%1?1:0)+" mm"),tr("Ende","End")].map(x=>`<span>${x}</span>`).join("");
 }
 function renderTarget(){
   $("#target").value=S.target;
@@ -967,16 +984,16 @@ function renderProfile(){
   renderTarget();
   $("#pPrinter").textContent=printerName();
   const ap=autoProc(),cur=procName();
-  $("#proc").innerHTML=procList().map(n=>`<option value="${esc(n)}"${n===cur?" selected":""}>${esc(n)}${n===ap?" (empfohlen)":""}</option>`).join("");
+  $("#proc").innerHTML=procList().map(n=>`<option value="${esc(n)}"${n===cur?" selected":""}>${esc(n)}${n===ap?tr(" (empfohlen)"," (recommended)"):""}</option>`).join("");
   $("#keep").checked=S.keep;
   renderKeep();
   const bc=bedCheck(),L=[];
   bc.forEach(x=>{
-    const pl=S.plates.length>1?`Platte ${x.p.id}: `:"Alles ";
-    if(x.state==="ok")L.push(`<div class="stat ok">${icon("okc")}<span>${pl}passt auf das Druckbett, Modelle werden mittig gesetzt (${de(x.w,1)} × ${de(x.t,1)} × ${de(x.h,1)} mm)</span></div>`);
-    else if(x.state==="er")L.push(`<div class="stat er">${icon("x")}<span>${S.plates.length>1?pl:""}${S.plates.length>1?x.why:x.why[0].toUpperCase()+x.why.slice(1)} – im Slicer verkleinern oder aufteilen</span></div>`);
+    const plx=S.plates.length>1?`${tr("Platte","Plate")} ${x.p.id}: `:tr("Alles ","Everything ");
+    if(x.state==="ok")L.push(`<div class="stat ok">${icon("okc")}<span>${plx}${tr("passt auf das Druckbett, Modelle werden mittig gesetzt","fits on the bed, models will be centred")} (${de(x.w,1)} × ${de(x.t,1)} × ${de(x.h,1)} mm)</span></div>`);
+    else if(x.state==="er")L.push(`<div class="stat er">${icon("x")}<span>${S.plates.length>1?plx:""}${S.plates.length>1?x.why:x.why[0].toUpperCase()+x.why.slice(1)} – ${tr("im Slicer verkleinern oder aufteilen","scale down or split in the slicer")}</span></div>`);
   });
-  if(!bc.some(x=>x.state!=="none"))L.push(`<div class="stat wa">${icon("warn")}<span>Keine Objektgeometrie lesbar – Druckbett nicht prüfbar</span></div>`);
+  if(!bc.some(x=>x.state!=="none"))L.push(`<div class="stat wa">${icon("warn")}<span>${tr("Keine Objektgeometrie lesbar – Druckbett nicht prüfbar","No object geometry readable – bed fit cannot be checked")}</span></div>`);
   $("#bedinfo").innerHTML=L.join("");
 }
 function renderKeep(){
@@ -985,7 +1002,7 @@ function renderKeep(){
   const {changes}=designSettings(x=>x,PROF.processes[procName()].c);
   const shown=changes;
   if(!shown.length){el.hidden=true;return;}
-  el.innerHTML="Abweichend vom Elegoo-Profil: "+shown.map(([k,a,b])=>`<b>${esc(LABELS[k]||k)}</b> ${esc(fmtVal(b))}${/height|thickness|distance|width|compensation/.test(k)&&NUM.test(b)?" mm":""}`).join(" · ");
+  el.innerHTML=tr("Abweichend vom Elegoo-Profil: ","Different from the Elegoo profile: ")+shown.map(([k,a,b])=>`<b>${esc(lab(k))}</b> ${esc(fmtVal(b))}${/height|thickness|distance|width|compensation/.test(k)&&NUM.test(b)?" mm":""}`).join(" · ");
   el.hidden=false;
 }
 
@@ -1047,7 +1064,7 @@ async function convert(){
       for(const n of ["Metadata/brim_ear_points.txt","Metadata/layer_heights_profile.txt"]){const fx=z.file(n);if(!fx)continue;
         z.file(n,(await fx.async("string")).split("\n").filter(l=>{const m=l.match(/^object_id=(\d+)\|/);return !m||newIdx[m[1]];}).map(l=>l.replace(/^object_id=(\d+)\|/,(m,id)=>`object_id=${newIdx[id]}|`)).join("\n"));}
       const left=(t.match(/<item\b/g)||[]).length;
-      ck(left===keptItems.length&&left>0,`Nur Platte ${P1.id}${P1.name?" „"+P1.name+"“":""} übernommen (${plural(left,"Objekt","Objekte")}), ${plural(S.plates.length-1,"andere Platte","andere Platten")} entfernt`);
+      ck(left===keptItems.length&&left>0,()=>tr(`Nur Platte ${P1.id}${P1.name?" „"+P1.name+"“":""} übernommen (${plural(left,"Objekt","Objekte")}), ${plural(S.plates.length-1,"andere Platte","andere Platten")} entfernt`,`Only plate ${P1.id}${P1.name?" “"+P1.name+"”":""} kept (${plural(left,"object","objects")}), ${plural(S.plates.length-1,"other plate","other plates")} removed`));
     }
 
     /* 1) Kennung: als Elegoo-Slicer-Projekt ausweisen (in allen Modelldateien) */
@@ -1069,20 +1086,21 @@ async function convert(){
     for(const n of modelFiles){const t=await z.file(n).async("string");const a=[...t.matchAll(/<metadata\s+name="Application"\s*>([^<]*)</g)].map(m=>m[1]);const o=[...t.matchAll(/<metadata\s+name="OrcaSlicer"\s*>([^<]*)</g)].map(m=>m[1]);
       if(a.some(v=>v!==APP)||/BambuStudio-\d/.test(a.join("")))appOk=false;
       if(n==="3D/3dmodel.model"?(orca?(a.length!==1||o.length!==1||o[0]!==ORCA_VER):o.length):o.length)appOk=false;}
-    ck(appOk,`Als ${slicerName()}-Projekt gekennzeichnet (${APP}${orca?", OrcaSlicer "+ORCA_VER:""}) – keine Bambu- und Kompatibilitäts-Dialoge beim Öffnen`);
+    const sn=slicerName();
+    ck(appOk,()=>tr(`Als ${sn}-Projekt gekennzeichnet (${APP}${orca?", OrcaSlicer "+ORCA_VER:""}) – keine Bambu- und Kompatibilitäts-Dialoge beim Öffnen`,`Marked as ${sn} project (${APP}${orca?", OrcaSlicer "+ORCA_VER:""}) – no Bambu or compatibility dialogs when opening`));
 
     /* 2) Bemalung */
     const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
     const eq=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort());
     const painted=sum(before)-(before[0]||0);
     if(painted){
-      log("",`${de(painted)} bemalte Flächen neu zugeordnet`);
-      ck(sum(before)===sum(after),"Anzahl bemalter Flächen vorher und nachher gleich");
+      log("",()=>tr(`${de(painted)} bemalte Flächen neu zugeordnet`,`${de(painted)} painted faces reassigned`));
+      ck(sum(before)===sum(after),()=>tr("Anzahl bemalter Flächen vorher und nachher gleich","Number of painted faces identical before and after"));
       const exp={};Object.entries(before).forEach(([s,v])=>{const t=+s?f(+s):0;exp[t]=(exp[t]||0)+v;});
-      ck(eq(exp,after),"Jede Zielfarbe enthält genau die Flächen ihrer Quellfilamente");
-      ck(eq(after,chk),"Bemalung nach dem Schreiben erneut gelesen – identisch");
-      ck(Math.max(0,...Object.keys(after).map(Number))<=M,`Höchstens ${M} Farben in der Bemalung`);
-      if(Object.keys(before).some(s=>+s>N))log("wa","Bemalung enthält mehr Farben als Filamente angelegt sind – diese Stellen bleiben unverändert");
+      ck(eq(exp,after),()=>tr("Jede Zielfarbe enthält genau die Flächen ihrer Quellfilamente","Each target colour contains exactly the faces of its source filaments"));
+      ck(eq(after,chk),()=>tr("Bemalung nach dem Schreiben erneut gelesen – identisch","Painting re-read after writing – identical"));
+      ck(Math.max(0,...Object.keys(after).map(Number))<=M,()=>tr(`Höchstens ${M} Farben in der Bemalung`,`At most ${M} colours in the painting`));
+      if(Object.keys(before).some(s=>+s>N))log("wa",()=>tr("Bemalung enthält mehr Farben als Filamente angelegt sind – diese Stellen bleiben unverändert","Painting uses more colours than filaments are defined – those areas stay unchanged"));
     }
 
     /* 3) Alte Bambu-Druck- und Profildaten entfernen (G-Code, Slice-Infos, eingebettete Bambu-Profile) */
@@ -1095,7 +1113,8 @@ async function convert(){
       const t2=t.replace(/\s*<Relationship\b[^>]*Target="\/?([^"]+)"[^>]*\/>/g,(m,tg)=>removed.includes(tg)||!z.file(decodeURIComponent(tg))?"":m);
       if(t2!==t)z.file(n,t2);
     }
-    if(removed.length>dropped.length)log("",`Alte Bambu-Druckdaten und -Profile entfernt (${plural(removed.length-dropped.length,"Datei","Dateien")})`);
+    const nRm=removed.length-dropped.length;
+    if(nRm>0)log("",()=>tr(`Alte Bambu-Druckdaten und -Profile entfernt (${plural(nRm,"Datei","Dateien")})`,`Old Bambu print data and profiles removed (${plural(nRm,"file","files")})`));
 
     /* 4) Modelleinstellungen: Filamente umnummerieren, Bambu-Werte bereinigen, Platten aufräumen */
     const identity=N===M&&map.every((t,i)=>t===i);
@@ -1111,13 +1130,13 @@ async function convert(){
       t=t.replace(/<metadata\s+key="([^"]+)"\s+value="([^"]*)"\s*\/>/g,(m,k,v)=>{const r=cleanSetting(k,v,f);if(!r){nDrop++;return "";}if(r[1]!==v){nFix++;return m.replace(`value="${v}"`,`value="${r[1]}"`);}return m;});
       z.file("Metadata/model_settings.config",t);
       const bad=[...t.matchAll(/<metadata\s+key="([^"]+)"\s+value="([^"]*)"\s*\/>/g)].filter(m=>{const r=cleanSetting(m[1],m[2],x=>x);return !r||r[1]!==m[2];});
-      ck(!bad.length,`Objekt- und Teileinstellungen enthalten nur Werte, die ${slicerName()} kennt`+(nDrop||nFix?` (${nFix} umgeschrieben, ${nDrop} Bambu-Werte entfernt)`:""));
+      ck(!bad.length,()=>tr(`Objekt- und Teileinstellungen enthalten nur Werte, die ${sn} kennt`+(nDrop||nFix?` (${nFix} umgeschrieben, ${nDrop} Bambu-Werte entfernt)`:""),`Object and part settings only contain values ${sn} knows`+(nDrop||nFix?` (${nFix} rewritten, ${nDrop} Bambu values removed)`:"")));
     }
-    log("ok",`Farbzuordnung von Objekten und Teilen angepasst (${nEx})`);
+    log("ok",()=>tr(`Farbzuordnung von Objekten und Teilen angepasst (${nEx})`,`Colour assignment of objects and parts updated (${nEx})`));
     const lrf=z.file("Metadata/layer_config_ranges.xml");
     if(lrf){
       const t=(await lrf.async("string")).replace(/(<option\s+opt_key="([^"]+)"\s*>)([^<]*)(<\/option>)/g,(m,a,k,v,c)=>{if(k==="extruder")return a+(+v?f(+v):0)+c;const r=cleanSetting(k,v.trim(),f);return r?a+r[1]+c:"";});
-      z.file("Metadata/layer_config_ranges.xml",t);log("ok","Höhenbereiche mit eigenen Einstellungen angepasst");
+      z.file("Metadata/layer_config_ranges.xml",t);log("ok",()=>tr("Höhenbereiche mit eigenen Einstellungen angepasst","Height ranges with own settings updated"));
     }
 
     /* 5) Farbwechsel nach Höhe */
@@ -1136,9 +1155,9 @@ async function convert(){
       }));
       z.file("Metadata/custom_gcode_per_layer.xml",ct);
       if(nLay){
-        log("",`Farbwechsel nach Höhe: ${nLay} übernommen`+(nRed?`, ${nRed} überflüssige entfernt (gleiche Farbe wie davor)`:""));
+        log("",()=>tr(`Farbwechsel nach Höhe: ${nLay} übernommen`+(nRed?`, ${nRed} überflüssige entfernt (gleiche Farbe wie davor)`:""),`Colour changes by height: ${nLay} kept`+(nRed?`, ${nRed} redundant ones removed (same colour as before)`:"")));
         const got=[...ct.matchAll(/<layer\b[^>]*>/g)].filter(m=>attr(m[0],"type")==="2").map(m=>attr(m[0],"top_z")+":"+attr(m[0],"extruder"));
-        ck(got.join("|")===seqOut.join("|")&&got.every(g=>+g.split(":")[1]<=M),"Farbwechsel nach Höhe nach dem Schreiben stimmig");
+        ck(got.join("|")===seqOut.join("|")&&got.every(g=>+g.split(":")[1]<=M),()=>tr("Farbwechsel nach Höhe nach dem Schreiben stimmig","Colour changes by height consistent after writing"));
       }
     }
 
@@ -1149,13 +1168,13 @@ async function convert(){
     if(moved&&mmf){
       let ic2=0;
       z.file("3D/3dmodel.model",(await mmf.async("string")).replace(/<item\b[^>]*>/g,tg=>{const sv=shifts[keptIdx[ic2++]];if(!sv)return tg;const T=nums(attr(tg,"transform"));T[9]+=sv[0];T[10]+=sv[1];const v=T.map(v=>+v.toPrecision(9)).join(" ");return /\btransform="/.test(tg)?tg.replace(/transform="[^"]*"/,'transform="'+v+'"'):tg.replace(/\s*\/?>$/,m=>' transform="'+v+'"'+m);}));
-      log("",`${plural(moved,"Objekt","Objekte")} verschoben`+(centered?` (${plural(centered,"Platte","Platten")} mittig ausgerichtet)`:""));
+      log("",()=>pl(moved,"Objekt","Objekte","object","objects")+tr(" verschoben"," moved")+(centered?` (${pl(centered,"Platte","Platten","plate","plates")}${tr(" mittig ausgerichtet"," centred")})`:""));
     }
-    bedCheck().forEach(x=>{if(x.state!=="none")log(x.state==="ok"?"ok":"wa",`Platte ${x.p.id}: ${x.state==="ok"?"passt":"passt nicht"} auf das Druckbett des Centauri Carbon`);});
+    bedCheck().forEach(x=>{if(x.state!=="none")log(x.state==="ok"?"ok":"wa",()=>x.state==="ok"?tr(`Platte ${x.p.id}: passt auf das Druckbett des Centauri Carbon`,`Plate ${x.p.id}: fits on the Centauri Carbon bed`):tr(`Platte ${x.p.id}: passt nicht auf das Druckbett des Centauri Carbon`,`Plate ${x.p.id}: does not fit on the Centauri Carbon bed`));});
 
     /* 7) Projekteinstellungen neu aufbauen: Elegoo-Systemprofile + vom Designer übernommene Werte */
     const s0=S.settings,pr=PROF.printers[pName],pc=PROF.processes[cName],fl=mats.map(n=>PROF.filaments[n]);
-    if(!pr||!pc||fl.some(x=>!x))throw new Error("Elegoo-Profil nicht gefunden");
+    if(!pr||!pc||fl.some(x=>!x))throw new Error(tr("Elegoo-Profil nicht gefunden","Elegoo profile not found"));
     const cfg={name:"project_settings",from:"project"};
     Object.assign(cfg,JSON.parse(JSON.stringify(pr.c)),JSON.parse(JSON.stringify(pc.c)));
     const fkeys=new Set();fl.forEach(x=>Object.keys(x.c).forEach(k=>fkeys.add(k)));
@@ -1211,63 +1230,64 @@ async function convert(){
       });
       cfg.wipe_tower_x=X;cfg.wipe_tower_y=Y;
       if(s0.wipe_tower_rotation_angle!=null)cfg.wipe_tower_rotation_angle=Array.isArray(s0.wipe_tower_rotation_angle)?s0.wipe_tower_rotation_angle.slice(0,1):s0.wipe_tower_rotation_angle;
-      if(nT)log("",`Reinigungsturm auf ${plural(nT,"Platte","Platten")} mit den Modellen verschoben`);
+      if(nT)log("",()=>tr(`Reinigungsturm auf ${plural(nT,"Platte","Platten")} mit den Modellen verschoben`,`Prime tower moved with the models on ${plural(nT,"plate","plates")}`));
     }
     /* Selbstprüfung der Projekteinstellungen */
     const vecLen=k=>Array.isArray(cfg[k])?cfg[k].length:-1;
-    ck(["filament_colour","filament_settings_id","filament_diameter","filament_type","filament_self_index","filament_extruder_variant","filament_ids"].every(k=>vecLen(k)===M)&&vecLen("flush_volumes_matrix")===M*M&&vecLen("different_settings_to_system")===M+2&&vecLen("inherits_group")===M+2,`Projekteinstellungen vollständig für ${plural(M,"Filament","Filamente")}`);
+    ck(["filament_colour","filament_settings_id","filament_diameter","filament_type","filament_self_index","filament_extruder_variant","filament_ids"].every(k=>vecLen(k)===M)&&vecLen("flush_volumes_matrix")===M*M&&vecLen("different_settings_to_system")===M+2&&vecLen("inherits_group")===M+2,()=>tr(`Projekteinstellungen vollständig für ${plural(M,"Filament","Filamente")}`,`Project settings complete for ${plural(M,"filament","filaments")}`));
     let badKeys=[];
     for(const [k,v] of Object.entries(cfg)){
       if(k==="name"||k==="from")continue;const t=typeOf(k);if(!t){badKeys.push(k);continue;}
       if(!isVec(t)&&!Array.isArray(v)&&"fipqbe".includes(t)&&cleanScalar(k,v)!==String(v))badKeys.push(k);
       if(t==="E"||(t==="e"&&Array.isArray(v))){const vv=Array.isArray(v)?v:[v];if(vv.some(x=>!(PROF.schema[k][1]||[]).includes(String(x))))badKeys.push(k);}
     }
-    ck(!badKeys.length,`Alle Projektwerte sind gültige ${slicerName()}-Einstellungen`+(badKeys.length?": "+badKeys.slice(0,5).join(", "):""));
+    ck(!badKeys.length,()=>tr(`Alle Projektwerte sind gültige ${sn}-Einstellungen`,`All project values are valid ${sn} settings`)+(badKeys.length?": "+badKeys.slice(0,5).join(", "):""));
     z.file("Metadata/project_settings.config",JSON.stringify(cfg,null,4));
     if(orca){
-      ck(/PRINT_START/.test(String(cfg.machine_start_gcode))&&!/\bM729\b|\bM8213\b/.test(String(cfg.machine_start_gcode)+String(cfg.machine_end_gcode)),"Start-/End-G-Code von COSMOS (PRINT_START/PRINT_END), keine alten Elegoo-Befehle");
-      ck(/\bT\[next_extruder\]/.test(String(cfg.change_filament_gcode)),"Werkzeugwechsel-G-Code für Canvas/AFC vorhanden");
+      ck(/PRINT_START/.test(String(cfg.machine_start_gcode))&&!/\bM729\b|\bM8213\b/.test(String(cfg.machine_start_gcode)+String(cfg.machine_end_gcode)),()=>tr("Start-/End-G-Code von COSMOS (PRINT_START/PRINT_END), keine alten Elegoo-Befehle","Start/end G-code from COSMOS (PRINT_START/PRINT_END), no old Elegoo commands"));
+      ck(/\bT\[next_extruder\]/.test(String(cfg.change_filament_gcode)),()=>tr("Werkzeugwechsel-G-Code für Canvas/AFC vorhanden","Tool change G-code for Canvas/AFC present"));
     }
-    log("ok",`${slicerName()} · Drucker: ${outName}`);
-    log("ok",`Druckprofil: ${cName}`);
-    mats.forEach((n,t)=>log("dot",`Slot ${t+1}: ${matLabel(n)} (${slot[t].toUpperCase()})`));
+    log("ok",()=>`${sn} · ${tr("Drucker","Printer")}: ${outName}`);
+    log("ok",()=>`${tr("Druckprofil","Process profile")}: ${cName}`);
+    mats.forEach((n,t)=>log("dot",()=>`Slot ${t+1}: ${matLabel(n)} (${slot[t].toUpperCase()})`));
     if(S.keep){
-      if(ds.changes.length)log("",`Vom Designer übernommen: `+ds.changes.map(([k,a,b])=>(LABELS[k]||k)+" "+fmtVal(b)+(/height|thickness|distance|width|compensation/.test(k)&&NUM.test(b)?" mm":"")).join(", "));
-      else log("","Projekt verwendet die Werte des Elegoo-Druckprofils");
+      if(ds.changes.length)log("",()=>tr("Vom Designer übernommen: ","Taken from the designer: ")+ds.changes.map(([k,a,b])=>lab(k)+" "+fmtVal(b)+(/height|thickness|distance|width|compensation/.test(k)&&NUM.test(b)?" mm":"")).join(", "));
+      else log("",()=>tr("Projekt verwendet die Werte des Elegoo-Druckprofils","Project uses the values of the Elegoo process profile"));
     }
-    log("",`Reinigungsmengen aus ${flushFrom==="Projekt"?"dem Projekt übernommen":"den Spulenfarben berechnet"}`);
-    map.forEach((t,i)=>log("dot",`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`));
-    for(let t=0;t<M;t++)if(map.indexOf(t)<0)log("wa",`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`);
-    if(S.layers.some(l=>l.type!=="2"))log("wa","Enthält Pausen oder eigenen G-Code nach Höhe – unverändert übernommen, im Slicer prüfen");
-    if((s0.nozzle_diameter||[]).length>1)log("wa","Projekt für einen Drucker mit zwei Düsen (z. B. H2D): alles auf eine Düse gesetzt");
-    if(orca&&Math.abs(nozzle()-parseFloat(first(cfg.nozzle_diameter)))>1e-6)log("wa",`Projekt für ${de(nozzle(),1)}-mm-Düse, COSMOS-Profil für ${de(parseFloat(first(cfg.nozzle_diameter)),1)} mm – Druckprofil passt zum Drucker, Feinheiten prüfen`);
-    else if(!orca&&nozzle()!==0.4)log("wa",`Projekt für ${de(nozzle(),1)}-mm-Düse – passendes Elegoo-Profil gewählt, Düse am Drucker prüfen`);
+    log("",()=>flushFrom==="Projekt"?tr("Reinigungsmengen aus dem Projekt übernommen","Flush volumes taken from the project"):tr("Reinigungsmengen aus den Spulenfarben berechnet","Flush volumes calculated from the spool colours"));
+    map.forEach((t,i)=>log("dot",()=>`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`));
+    for(let t=0;t<M;t++)if(map.indexOf(t)<0)log("wa",()=>tr(`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`,`Slot ${t+1} is not used – filled with a grey placeholder so the numbers match`));
+    if(S.layers.some(l=>l.type!=="2"))log("wa",()=>tr("Enthält Pausen oder eigenen G-Code nach Höhe – unverändert übernommen, im Slicer prüfen","Contains pauses or custom G-code by height – kept unchanged, check in the slicer"));
+    if((s0.nozzle_diameter||[]).length>1)log("wa",()=>tr("Projekt für einen Drucker mit zwei Düsen (z. B. H2D): alles auf eine Düse gesetzt","Project for a dual-nozzle printer (e.g. H2D): everything set to one nozzle"));
+    const nz=nozzle(),cnz=parseFloat(first(cfg.nozzle_diameter));
+    if(orca&&Math.abs(nz-cnz)>1e-6)log("wa",()=>tr(`Projekt für ${de(nz,1)}-mm-Düse, COSMOS-Profil für ${de(cnz,1)} mm – Druckprofil passt zum Drucker, Feinheiten prüfen`,`Project for ${de(nz,1)} mm nozzle, COSMOS profile for ${de(cnz,1)} mm – process profile matches the printer, check the details`));
+    else if(!orca&&nz!==0.4)log("wa",()=>tr(`Projekt für ${de(nz,1)}-mm-Düse – passendes Elegoo-Profil gewählt, Düse am Drucker prüfen`,`Project for ${de(nz,1)} mm nozzle – matching Elegoo profile chosen, check the nozzle on the printer`));
 
     const inner=await z.generateAsync({type:"uint8array",compression:"DEFLATE",compressionOptions:{level:3},mimeType:"application/vnd.ms-package.3dmanufacturing-3dmodel+xml"});
-    S.blob=new Blob([inner],{type:"application/octet-stream"});S.out={size:inner.length,file:S.name+(single?"_platte"+P1.id:"")+"_canvas.3mf"};
+    S.blob=new Blob([inner],{type:"application/octet-stream"});S.out={size:inner.length,file:S.name+(single?tr("_platte","_plate")+P1.id:"")+"_canvas.3mf"};
     ok=!L.some(l=>l[0]==="er");S.outErr=!ok;
-  }catch(e){log("er","Fehler beim Umwandeln: "+(e&&e.message||e));S.out=null;S.blob=null;}
+  }catch(e){const msg=e&&e.message||e;log("er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg);S.out=null;S.blob=null;}
   S.busy=false;["#st1","#st2","#profBox"].forEach(x=>$(x).inert=false);
-  showLog(L,ok);setGo();setStep();
+  S.lastLog=[L,ok];showLog(L,ok);setGo();setStep();
   if(S.out&&ok)save();
 }
 function showLog(L,ok){
   const nOk=L.filter(l=>l[0]==="ok").length,nWa=L.filter(l=>l[0]==="wa").length,nEr=L.filter(l=>l[0]==="er").length;
   const ic={ok:"ok",er:"x",wa:"warn"};
-  $("#log").innerHTML=L.map(([c,t])=>`<li class="${c}">${ic[c]?icon(ic[c]):'<span class="dot"></span>'}<span>${esc(t)}</span></li>`).join("");
-  $("#logsum").textContent=`Prüfprotokoll · ${plural(nOk,"Prüfung","Prüfungen")} bestanden`+(nWa?` · ${plural(nWa,"Hinweis","Hinweise")}`:"")+(nEr?` · ${plural(nEr,"Fehler","Fehler")}`:"");
+  $("#log").innerHTML=L.map(([c,t])=>`<li class="${c}">${ic[c]?icon(ic[c]):'<span class="dot"></span>'}<span>${esc(typeof t==="function"?t():t)}</span></li>`).join("");
+  $("#logsum").textContent=tr(`Prüfprotokoll · ${plural(nOk,"Prüfung","Prüfungen")} bestanden`+(nWa?` · ${plural(nWa,"Hinweis","Hinweise")}`:"")+(nEr?` · ${plural(nEr,"Fehler","Fehler")}`:""),`Check log · ${plural(nOk,"check","checks")} passed`+(nWa?` · ${plural(nWa,"note","notes")}`:"")+(nEr?` · ${plural(nEr,"error","errors")}`:""));
   $("#logw").hidden=false;$("#logw").open=!!(nEr||nWa);
   const r=$("#result");
   if(S.out){
     r.className="result"+(nEr?" has-er":"");
-    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)} · ${nEr?"mit Fehlern in der Prüfung – nicht verwenden":"wird heruntergeladen"}</div></div>`;
+    r.innerHTML=`<span class="ico">${icon(nEr?"warn":"ok")}</span><div><div class="fn">${esc(S.out.file)}</div><div class="fm num">${mb(S.out.size)} · ${nEr?tr("mit Fehlern in der Prüfung – nicht verwenden","failed checks – do not use"):tr("wird heruntergeladen","downloading")}</div></div>`;
     const next=S.sel>=0?S.plates.findIndex((p,i)=>i>S.sel&&!plateEmpty(i)):-1;
     if(next>0){
       const np=S.plates[next];
-      r.insertAdjacentHTML("beforeend",`<button class="btn" id="nextPlate" type="button" style="margin-left:auto;white-space:nowrap">Weiter mit Platte ${esc(np.id)}</button>`);
+      r.insertAdjacentHTML("beforeend",`<button class="btn" id="nextPlate" type="button" style="margin-left:auto;white-space:nowrap">${tr("Weiter mit Platte","Continue with plate")} ${esc(np.id)}</button>`);
       $("#nextPlate").onclick=()=>{S.sel=next;applyView();autoMap();render();renderProfile();invalidate();$("#st2").scrollIntoView({behavior:"smooth",block:"start"});};
     }
-  }else{r.className="result has-er";r.innerHTML=`<span class="ico">${icon("x")}</span><div><div class="fn">Umwandlung fehlgeschlagen</div><div class="fm">Details im Prüfprotokoll</div></div>`;}
+  }else{r.className="result has-er";r.innerHTML=`<span class="ico">${icon("x")}</span><div><div class="fn">${tr("Umwandlung fehlgeschlagen","Conversion failed")}</div><div class="fm">${tr("Details im Prüfprotokoll","Details in the check log")}</div></div>`;}
   r.hidden=false;
 }
 function save(){
@@ -1284,14 +1304,14 @@ $("#cosmosFile").onchange=async()=>{
   const f=$("#cosmosFile").files[0];$("#cosmosFile").value="";if(!f)return;
   try{
     const d=JSON.parse(await f.text());
-    if(!d.name||!d.inherits)throw new Error("Kein OrcaSlicer-Druckerprofil (name/inherits fehlt)");
-    if(!PROFS.orca.printers[d.inherits])throw new Error(`Das Profil erbt von „${d.inherits}“ – erwartet wird ein Elegoo-Centauri-Carbon-Profil`);
+    if(!d.name||!d.inherits)throw new Error(tr("Kein OrcaSlicer-Druckerprofil (name/inherits fehlt)","Not an OrcaSlicer printer profile (name/inherits missing)"));
+    if(!PROFS.orca.printers[d.inherits])throw new Error(tr(`Das Profil erbt von „${d.inherits}“ – erwartet wird ein Elegoo-Centauri-Carbon-Profil`,`The profile inherits from “${d.inherits}” – an Elegoo Centauri Carbon profile is expected`));
     const c={};for(const [k,v] of Object.entries(d))if(!PROFILE_KEY_SKIP.has(k)&&PROFS.orca.schema[k]!=null)c[k]=v;
     const own=store.get("cosmosProfiles",[]).filter(p=>p.name!==d.name);own.unshift({name:d.name,inherits:d.inherits,c});
     store.set("cosmosProfiles",own);S.cosmos=d.name;store.set("cosmos",d.name);
     renderProfile();invalidate();
     $("#cosmosErr").hidden=true;
-  }catch(e){$("#cosmosErr").innerHTML=icon("x")+`<span>Profil konnte nicht geladen werden: ${esc(e.message||e)}</span>`;$("#cosmosErr").hidden=false;}
+  }catch(e){$("#cosmosErr").innerHTML=icon("x")+`<span>${tr("Profil konnte nicht geladen werden","Profile could not be loaded")}: ${esc(e.message||e)}</span>`;$("#cosmosErr").hidden=false;}
 };
 $("#proc").onchange=()=>{S.proc=$("#proc").value;renderKeep();invalidate();};
 $("#keep").onchange=()=>{S.keep=$("#keep").checked;renderKeep();invalidate();};
@@ -1310,7 +1330,41 @@ window.addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault(
 window.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";});
 window.addEventListener("dragleave",e=>{if(!hasFiles(e))return;dragN=Math.max(0,dragN-1);if(!dragN)drop.classList.remove("on");});
 window.addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;drop.classList.remove("on");const f=e.dataTransfer.files[0];if(f)load(f);});
-renderTarget();setGo();
+/* ---------- Sprache ---------- */
+const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"The file is processed only in your browser and is not uploaded anywhere",
+  h1:"Multicolour Bambu projects for the Centauri Carbon with Canvas",
+  lead:"Open a MakerWorld or Bambu Studio file (.3mf), assign the filaments to the <b>four Canvas slots</b> and download the finished file for Elegoo Slicer or for OrcaSlicer with COSMOS firmware. Printer, process profile and Elegoo filaments are already set in it. Painting, colour changes by height and part colours are preserved.",
+  printers:"For projects from all Bambu Lab printers, e.g. A1 mini, A1, P1S, P2S, X1C, H2D · made for Elegoo Slicer 1.5 and OrcaSlicer 2.4/2.5",
+  t1:"Open file",dropHint:"Ideally straight from MakerWorld, or saved in Bambu Studio with “Save Project”",change:"Other file",
+  t2:"Assign colours and material",plate:"Build plate",filIn:"Filaments in the project",auto:"Automatic",autoT:"Recalculate assignment",
+  slotsL:"Canvas slots – spool colour and Elegoo material",byH:"Colours by height, bottom to top",
+  t3:"Convert",optE:"Elegoo Slicer (stock firmware)",optO:"OrcaSlicer with COSMOS firmware",printer:"Printer",cosmosA:"COSMOS printer profile in OrcaSlicer",
+  cosmosLoad:"Load another Orca printer profile …",
+  orcaHint:"The name must exist exactly like this in OrcaSlicer. Your own profiles are in <span class=\"mono\">%APPDATA%\\OrcaSlicer\\user\\…\\machine</span> – load the .json file from there. Filament 1–4 corresponds to T0–T3, i.e. Canvas slot 1–4.",
+  proc:"Process profile",keepT:"Keep the designer’s settings",
+  keepD:"Layer height, walls, infill, supports, brim and ironing from the project. Temperatures, speeds and printer values always come from the Elegoo or COSMOS profiles.",
+  th:"Open in the slicer",
+  howE:"<li><span>In <b>Elegoo Slicer</b> choose “Open Project” and load the file. Printer, process profile and Elegoo filaments are already set.</span></li><li><span>Check that filament 1 to 4 matches the spools in Canvas slots 1 to 4</span></li><li><span>Slice once and check in the preview that all colours are right</span></li>",
+  howO:"<li><span>In <b>OrcaSlicer</b> choose “Open Project”. Your COSMOS printer profile, the process profile and the Elegoo filaments are already set.</span></li><li><span>Filament 1 to 4 is T0 to T3, i.e. Canvas slot 1 to 4. To reorder, start the print from the COSMOS web interface or use “Sync filaments” in Orca.</span></li><li><span>Slice, check the preview and send to the printer via Moonraker</span></li>",
+  howP:"The slicer shows values taken from the designer in red as changed profile values. The checks in the log safeguard the conversion. Whether your slicer version reads everything the same way only a test slice will show."};
+const I18N_DE={t:{},tt:{},ta:{}};
+function applyLang(){
+  document.documentElement.lang=LANG;document.title=tr("Canvas 3MF-Konverter","Canvas 3MF Converter");
+  for(const [a,prop] of [["t","innerHTML"],["tt","title"],["ta","ariaLabel"]])
+    document.querySelectorAll(`[data-${a}]`).forEach(el=>{const k=el.dataset[a],c=I18N_DE[a];if(!(k in c))c[k]=el[prop];el[prop]=LANG==="en"&&EN[k]!=null?EN[k]:c[k];});
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
+  if(!S.busy)dropText();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.lang===LANG)return;
+  LANG=b.dataset.lang;store.set("lang",LANG);applyLang();
+  if(S.settings&&!S.busy){fileMeta();render();renderProfile();}else renderTarget();
+  setGo();
+  if(S.lastLog&&!$("#logw").hidden)showLog(...S.lastLog);
+  if(S.errGet&&!$("#err").hidden)showError(S.errGet);
+  $("#cosmosErr").hidden=true;
+});
+applyLang();renderTarget();setGo();
 </script>
 </body>
 </html>
