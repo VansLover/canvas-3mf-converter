@@ -5,7 +5,7 @@
 
 The version number is set below and appears in the footer, the service worker cache and the bug report hint."""
 import json, os, sys
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda *p: open(os.path.join(ROOT, 'src', *p), encoding='utf-8').read()
 

@@ -23,4 +23,7 @@ async def main():
             await pg.set_content(f'<html><body style="margin:0;background:transparent">{svg(size,mk,rnd)}</body></html>')
             await pg.screenshot(path=os.path.join(OUT,f'{name}.png'),omit_background=True,clip={'x':0,'y':0,'width':size,'height':size})
         await b.close()
+    from PIL import Image  # verlustarm auf 256 Farben verkleinern (≈ 30× kleiner)
+    for f in os.listdir(OUT):
+        p=os.path.join(OUT,f);Image.open(p).convert('RGBA').quantize(colors=256,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE).save(p,optimize=True)
 asyncio.run(main())

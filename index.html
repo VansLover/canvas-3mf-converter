@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Die Seite darf nur Dateien von sich selbst laden und keine Daten an andere Server senden -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='1' y='7' width='42' height='15' rx='3' fill='%230d0e10' stroke='%233a3e44'/%3E%3Ccircle cx='22' cy='14.5' r='2' fill='%233fd47e'/%3E%3Crect x='2' y='22' width='40' height='6' rx='1' fill='%232a2d31'/%3E%3Cg stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 29v9' stroke='%23e2533c'/%3E%3Cpath d='M17 29v9' stroke='%23f2c230'/%3E%3Cpath d='M27 29v9' stroke='%232f8f5b'/%3E%3Cpath d='M35 29v9' stroke='%232f6fbe'/%3E%3C/g%3E%3C/svg%3E">
 <title>Canvas 3MF-Konverter</title>
@@ -361,6 +363,26 @@ details.log{background:#101113;border-color:var(--frame)}
 .upd{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:12px;background:#1b1d20;border:1px solid var(--frame2);box-shadow:0 12px 30px -10px rgb(0 0 0/.8);font-size:14px;animation:updIn .25s ease}
 .upd .btn{min-height:32px;padding:5px 12px}
 @keyframes updIn{from{transform:translateY(12px);opacity:0}}
+/* Spulen je Platte */
+.thumb span{color:var(--tx2)}
+.plan{margin:0 0 18px}
+.plan .lbl .pn{margin-left:auto;color:var(--tx2);letter-spacing:.04em;text-transform:none}
+.prows{display:grid;gap:4px}
+.prow2{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 86px;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;border:1px solid transparent}
+.prow2:hover{background:#17191c}
+.prow2[aria-pressed="true"]{border-color:var(--ac);background:rgb(63 212 126/.06)}
+.prow2:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.pnm{font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psws{display:flex;gap:6px}
+.psw{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(255 255 255/.18);position:relative}
+.psw::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#0d0e10}
+.psw.idle{opacity:.35}
+.psw.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--frame2)}
+.psw.empty::after{display:none}
+.psw.chg{box-shadow:0 0 0 2px #0d0e10,0 0 0 4px var(--ac)}
+.pch{font-size:12px;color:var(--tx2);text-align:right}
+.facts dt{color:var(--tx2)}
+@media (max-width:520px){.pnx{display:none}.prow2{grid-template-columns:64px 1fr 84px;gap:8px}.psws{justify-content:center}}
 </style>
 
 </head>
@@ -390,7 +412,7 @@ details.log{background:#101113;border-color:var(--frame)}
   <rect x="2" y="16" width="40" height="5" rx="1" fill="url(#knurl)" stroke="#3a3e44" stroke-width=".6"/>
   <g stroke-width="2.4" stroke-linecap="round"><path d="M9 22v6" stroke="#e2533c"/><path d="M17 22v6" stroke="#f2c230"/><path d="M27 22v6" stroke="#2f8f5b"/><path d="M35 22v6" stroke="#2f6fbe"/></g>
 </svg>Canvas 3MF <small data-t="brand">Konverter</small></div>
-  <div class="local" data-tt="localT" title="Die Datei wird nur in deinem Browser verarbeitet und nirgendwohin hochgeladen"><svg class="i"><use href="#i-lock"/></svg><span data-t="local">Läuft lokal, nichts wird hochgeladen</span></div>
+  <div class="local" data-tt="localT" title="Die Datei wird nur in deinem Browser verarbeitet. Die Seite ist technisch so eingeschränkt, dass sie keine Daten an andere Server senden kann."><svg class="i"><use href="#i-lock"/></svg><span data-t="local">Läuft lokal, nichts wird hochgeladen</span></div>
   <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
 </header>
 
@@ -427,6 +449,7 @@ details.log{background:#101113;border-color:var(--frame)}
   <div class="body">
     <div class="prow" id="plateRow" hidden style="margin-bottom:16px"><label for="plateSel" data-t="plate">Druckplatte</label><div><select id="plateSel"></select><div class="keep" id="plateHelp" style="margin:4px 0 0"></div></div></div>
     <div class="thumbs" id="plateThumbs" hidden></div>
+    <div class="plan" id="plan" hidden></div>
     <dl class="facts" id="facts"></dl>
     <div class="grid2">
       <div>
@@ -488,7 +511,7 @@ details.log{background:#101113;border-color:var(--frame)}
 </section>
 </main>
 <footer class="foot">
-  <div class="foot-row"><a class="mono" href="https://github.com/VansLover/canvas-3mf-converter/releases" rel="noopener" data-tt="relT" title="Was ist neu?">v1.2.0</a><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
+  <div class="foot-row"><a class="mono" href="https://github.com/VansLover/canvas-3mf-converter/releases" rel="noopener" data-tt="relT" title="Was ist neu?">v1.3.0</a><a href="https://github.com/VansLover/canvas-3mf-converter" rel="noopener"><svg class="i"><use href="#i-git"/></svg><span data-t="src">Quellcode auf GitHub</span></a><a href="https://github.com/VansLover/canvas-3mf-converter/issues/new/choose" rel="noopener" data-t="bug">Fehler melden</a><a href="https://github.com/VansLover/canvas-3mf-converter/blob/main/LICENSE" rel="noopener" data-t="lic">Lizenz: AGPL-3.0</a></div>
   <p data-t="disc">Kein offizielles Produkt von Elegoo oder Bambu Lab. Alle Marken gehören ihren Inhabern.</p>
 </footer>
 
@@ -687,9 +710,27 @@ function bedCheck(){
 /* ---------- Farben ---------- */
 const hex7=c=>/^#[0-9a-f]{6}/i.test(c||"")?c.slice(0,7).toLowerCase():"#808080";
 const rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
-const dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
+/* Farbabstand wie das Auge ihn sieht: CIEDE2000 im Lab-Farbraum (≈1 kaum sichtbar, >10 deutlich anders) */
+const toLab=c=>{const [r,g,b]=rgb(c).map(v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92;});
+  const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116,x=f((r*0.4124+g*0.3576+b*0.1805)/0.95047),y=f(r*0.2126+g*0.7152+b*0.0722),z=f((r*0.0193+g*0.1192+b*0.9505)/1.08883);
+  return [116*y-16,500*(x-y),200*(y-z)];};
+const labCache=new Map(),labOf=c=>{let v=labCache.get(c);if(!v){v=toLab(c);labCache.set(c,v);}return v;};
+function dist(a,b){
+  const [L1,a1,b1]=labOf(a),[L2,a2,b2]=labOf(b),rad=Math.PI/180;
+  const C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),Cm=(C1+C2)/2,G=0.5*(1-Math.sqrt(Math.pow(Cm,7)/(Math.pow(Cm,7)+Math.pow(25,7))));
+  const a1p=(1+G)*a1,a2p=(1+G)*a2,C1p=Math.hypot(a1p,b1),C2p=Math.hypot(a2p,b2);
+  const h=(bb,ap)=>{if(!bb&&!ap)return 0;const v=Math.atan2(bb,ap)/rad;return v<0?v+360:v;},h1=h(b1,a1p),h2=h(b2,a2p);
+  const dL=L2-L1,dC=C2p-C1p;let dh=0;if(C1p*C2p){dh=h2-h1;if(dh>180)dh-=360;else if(dh<-180)dh+=360;}
+  const dH=2*Math.sqrt(C1p*C2p)*Math.sin(dh*rad/2),Lm=(L1+L2)/2,Cpm=(C1p+C2p)/2;
+  let hm=h1+h2;if(C1p*C2p){hm=Math.abs(h1-h2)>180?(h1+h2<360?(h1+h2+360)/2:(h1+h2-360)/2):(h1+h2)/2;}
+  const T=1-0.17*Math.cos((hm-30)*rad)+0.24*Math.cos(2*hm*rad)+0.32*Math.cos((3*hm+6)*rad)-0.2*Math.cos((4*hm-63)*rad);
+  const Sl=1+0.015*Math.pow(Lm-50,2)/Math.sqrt(20+Math.pow(Lm-50,2)),Sc=1+0.045*Cpm,Sh=1+0.015*Cpm*T;
+  const Rt=-2*Math.sqrt(Math.pow(Cpm,7)/(Math.pow(Cpm,7)+Math.pow(25,7)))*Math.sin(60*Math.exp(-Math.pow((hm-275)/25,2))*rad);
+  return Math.sqrt(Math.pow(dL/Sl,2)+Math.pow(dC/Sc,2)+Math.pow(dH/Sh,2)+Rt*(dC/Sc)*(dH/Sh));
+}
+const FAR=12; /* ab diesem Abstand gelten zusammengelegte Farben als deutlich verschieden */
 const COLN=[[["Schwarz","Black"],[20,20,20]],[["Weiß","White"],[245,245,245]],[["Grau","Grey"],[128,128,128]],[["Rot","Red"],[200,30,30]],[["Orange","Orange"],[240,130,30]],[["Gelb","Yellow"],[240,210,40]],[["Grün","Green"],[40,150,60]],[["Blau","Blue"],[40,80,200]],[["Hellblau","Light blue"],[100,180,230]],[["Lila","Purple"],[120,60,170]],[["Rosa","Pink"],[240,150,180]],[["Braun","Brown"],[120,75,40]],[["Beige","Beige"],[220,200,160]]];
-const colName=c=>{const x=rgb(c);let best=COLN[0],bd=1/0;for(const n of COLN){const d=Math.hypot(x[0]-n[1][0],x[1]-n[1][1],x[2]-n[1][2]);if(d<bd){bd=d;best=n;}}return tr(...best[0]);};
+const colName=c=>{let best=COLN[0],bd=1/0;for(const n of COLN){const d=dist(c,"#"+n[1].map(v=>v.toString(16).padStart(2,"0")).join(""));if(d<bd){bd=d;best=n;}}return tr(...best[0]);};
 /* Reinigungsmenge aus Farben, wie der Slicer sie ohne Messdaten schätzt (nur Ersatz, falls das Projekt keine Tabelle hat) */
 function flushRGB(a,b){
   const hsv=c=>{const[r,g,bl]=rgb(c).map(x=>x/255),mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),d=mx-mn;let h=0;if(d){h=mx===r?((g-bl)/d)%6:mx===g?(bl-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;}return [h,mx?d/mx:0,mx];};
@@ -727,9 +768,40 @@ function applyView(){
 }
 const inView=i=>S.sel<0||S.used.has(i);
 const use=i=>(S.st[i+1]||0)+(S.parts[i+1]||0)*1000+S.segs.filter(s=>s.ex===i+1).reduce((a,s)=>a+(s.b==null?5:s.b-s.a),0)*500;
+/* Spulenplan über alle Platten: Eine Spule bleibt möglichst im selben Slot; muss getauscht werden,
+   dann die Spule, die am spätesten wieder gebraucht wird. Gleiche Farbe + gleiches Material = eine Spule. */
+const spoolKey=f=>S.colors[f]+"|"+guessMat(S.types[f],S.names[f]).name;
+function computePlan(){
+  S.plan=null;
+  const idx=S.plates.map((p,i)=>i).filter(i=>!plateEmpty(i));if(idx.length<2)return;
+  const keepSel=S.sel,views=idx.map(i=>{S.sel=i;applyView();const used=[...S.used],u={};used.forEach(f=>u[f]=use(f));return {i,used,u};});
+  S.sel=keepSel;applyView();
+  const rep={};let loaded=[null,null,null,null];const plan=[];
+  views.forEach((v,n)=>{
+    const order=v.used.slice().sort((a,b)=>v.u[b]-v.u[a]||a-b),kept=[];
+    for(const f of order){const k=spoolKey(f);if(rep[k]==null)rep[k]=f;if(!kept.includes(k)&&kept.length<4)kept.push(k);}
+    const nextUse=k=>{for(let m=n+1;m<views.length;m++)if(views[m].used.some(f=>spoolKey(f)===k))return m;return 1e9;};
+    const slotOf={};kept.forEach(k=>{const t=loaded.indexOf(k);if(t>=0)slotOf[k]=t;});
+    for(const k of kept){if(slotOf[k]!=null)continue;
+      const taken=Object.values(slotOf),free=[0,1,2,3].filter(t=>!taken.includes(t));
+      free.sort((a,b)=>(loaded[a]==null?0:1)-(loaded[b]==null?0:1)||nextUse(loaded[b])-nextUse(loaded[a])||a-b);
+      slotOf[k]=free[0];}
+    const now=loaded.slice();kept.forEach(k=>{now[slotOf[k]]=k;});
+    const map=Array.from({length:S.N},(_,f)=>{
+      if(!v.used.includes(f))return 0;
+      const k=spoolKey(f);if(slotOf[k]!=null)return slotOf[k];
+      let bk=kept[0];kept.forEach(x=>{if(dist(S.colors[f],S.colors[rep[x]])<dist(S.colors[f],S.colors[rep[bk]]))bk=x;});return slotOf[bk];});
+    const changed=[0,1,2,3].filter(t=>n>0&&now[t]!==loaded[t]);
+    plan.push({i:v.i,map,used:[...new Set(kept.map(k=>slotOf[k]))],spool:now.map(k=>k==null?-1:rep[k]),changed,swap:changed.filter(t=>loaded[t]!=null),add:changed.filter(t=>loaded[t]==null)});
+    loaded=now;
+  });
+  S.plan=plan;
+}
+const planOf=i=>S.plan&&S.plan.find(e=>e.i===i);
 function autoMap(){
   const N=S.N;
   S.edited=[false,false,false,false];S.matEdited=[false,false,false,false];
+  const pe=S.sel>=0&&planOf(S.sel);if(pe){S.map=pe.map.slice();return;}
   if(S.sel<0&&N<=4){S.map=Array.from({length:N},(_,i)=>i);return;}
   const cand=S.sel<0?[...Array(N).keys()]:[...S.used];
   if(S.sel>=0&&cand.length<=4){S.map=Array.from({length:N},(_,i)=>{const k=cand.indexOf(i);return k>=0?k:0;});return;}
@@ -766,8 +838,9 @@ function guessMat(type,name){
   return {name:r,exact};
 }
 function slots(){
+  const pe=S.sel>=0&&planOf(S.sel);
   for(let t=0;t<4;t++){
-    const i=best(t);
+    let i=best(t);if(i<0&&pe&&pe.spool[t]>=0)i=pe.spool[t]; /* Slot auf dieser Platte unbenutzt: die Spule, die laut Plan noch darin steckt */
     if(!S.edited[t])S.slot[t]=i<0?"#808080":S.colors[i];
     if(!S.matEdited[t]){const g=i<0?DEFAULT_MAT:guessMat(S.types[i],S.names[i]).name,pref=store.get("matPref",{})[g];S.mat[t]=pref&&PROF.filaments[pref]?pref:g;}
   }
@@ -925,7 +998,7 @@ async function load(file){
     /* Mehrere Platten und zusammen mehr als 4 Farben: Platte für Platte umwandeln (jede Platte wird einzeln gedruckt) */
     S.sel=-1;applyView();
     if(S.plates.length>1&&S.used.size>4)S.sel=Math.max(0,S.plates.findIndex((p,i)=>!plateEmpty(i)));
-    applyView();autoMap();
+    applyView();computePlan();autoMap();
     $("#fname").textContent=file.name;
     fileMeta();
     $("#drop").hidden=true;$("#fileRow").hidden=false;
@@ -986,7 +1059,35 @@ function renderPlateSel(){
   const th=$("#plateThumbs");th.hidden=!S.plates.some(p=>p.url);
   if(!th.hidden){th.innerHTML=S.plates.map((p,i)=>{const empty=plateEmpty(i),lbl=`${tr("Platte","Plate")} ${p.id}`;return `<button type="button" class="thumb" data-i="${i}" aria-pressed="${S.sel===i}"${empty?" disabled":""} title="${esc(lbl+(p.name?" · "+p.name:""))}">${p.url?`<img src="${p.url}" alt="">`:'<img alt="">'}<span>${esc(p.name||lbl)}</span></button>`;}).join("");
     th.querySelectorAll(".thumb").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.sel===i)return;S.sel=i;applyView();autoMap();render();renderProfile();invalidate();});}
+  renderPlan();
   $("#plateHelp").textContent=S.sel<0?(all>4?tr("Alle Platten teilen sich dann dieselben 4 Slots – besser Platte für Platte umwandeln.","All plates then share the same 4 slots – better convert plate by plate."):tr("Alle Platten mit denselben 4 Slots in einer Datei.","All plates with the same 4 slots in one file.")):tr("Nur diese Platte kommt in die Datei, mit eigener Slot-Zuordnung. Danach die nächste Platte wählen.","Only this plate goes into the file, with its own slot assignment. Then choose the next plate.");
+}
+/* Spulen je Platte: welche Spule in welchem Slot steckt und wo gewechselt wird */
+function renderPlan(){
+  const el=$("#plan");el.hidden=!S.plan;if(!S.plan)return;
+  const nCh=S.plan.reduce((a,e)=>a+e.swap.length,0);
+  const sw=(e,t)=>{const f=e.spool[t],u=e.used.includes(t),c=e.changed.includes(t);
+    if(f<0)return `<span class="psw empty" title="Slot ${t+1}: ${tr("leer","empty")}"></span>`;
+    const lbl=`Slot ${t+1}: ${colName(S.colors[f])} ${S.colors[f].toUpperCase()} · ${matLabel(guessMat(S.types[f],S.names[f]).name)}${u?"":" · "+tr("auf dieser Platte nicht benutzt","not used on this plate")}${c?" · "+tr("neu eingelegt","newly loaded"):""}`;
+    return `<span class="psw${u?"":" idle"}${c?" chg":""}" style="background:${S.colors[f]}" title="${esc(lbl)}" aria-label="${esc(lbl)}" role="img"></span>`;};
+  el.innerHTML=`<p class="lbl"><span>${tr("Spulen je Platte","Spools per plate")}</span><span class="pn">${nCh?pl(nCh,"Spulenwechsel","Spulenwechsel","spool swap","spool swaps"):tr("keine Spulenwechsel","no spool swaps")}</span></p>
+    <div class="prows">${S.plan.map((e,n)=>{const p=S.plates[e.i],k=e.changed.filter(t=>e.spool[t]>=0).length;
+      return `<button type="button" class="prow2" data-i="${e.i}" aria-pressed="${S.sel===e.i}" data-k="${k}"><span class="pnm">${tr("Platte","Plate")} ${esc(p.id)}${p.name?`<span class="pnx"> · ${esc(p.name)}</span>`:""}</span><span class="psws">${[0,1,2,3].map(t=>sw(e,t)).join("")}</span><span class="pch">${n===0?tr("Start","start"):[e.swap.length?(LANG==="en"?`swap ${e.swap.length}`:`${e.swap.length} tauschen`):"",e.add.length?(LANG==="en"?`load ${e.add.length}`:`${e.add.length} einlegen`):""].filter(Boolean).join(", ")||tr("kein Wechsel","no swap")}</span></button>`;}).join("")}</div>
+    <p class="keep" style="margin:6px 0 0">${tr("Automatisch so geplant, dass jede Spule möglichst im selben Slot bleibt. Grün umrandet = neu einlegen, blass = steckt, wird aber nicht gebraucht.","Planned so every spool stays in the same slot where possible. Green ring = load new spool, faded = loaded but not needed.")}</p>`;
+  el.querySelectorAll(".prow2").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.sel===i)return;S.sel=i;applyView();autoMap();render();renderProfile();invalidate();});
+}
+/* Spulenplan als Text (für die ZIP), aus den tatsächlich umgewandelten Platten */
+function planText(rows){
+  const L=[tr(`Canvas – Spulen je Platte: ${S.name}`,`Canvas – spools per plate: ${S.name}`),""];let prev=null;
+  for(const r of rows){
+    const p=S.plates[r.i];L.push(`${tr("Platte","Plate")} ${p.id}${p.name?" · "+p.name:""}  →  ${r.file}`);
+    for(let t=0;t<4;t++){
+      if(!r.slots[t])continue;const [c,m,u]=r.slots[t],add=prev&&!prev.slots[t],ch=prev&&prev.slots[t]&&(prev.slots[t][0]!==c||prev.slots[t][1]!==m);
+      L.push(`  Slot ${t+1}: ${c} ${colName(c)} · ${matLabel(m)}${u?"":tr("  (nicht benutzt)","  (not used)")}${ch?tr("   ← wechseln","   ← swap"):add?tr("   ← einlegen","   ← load"):""}`);
+    }
+    L.push("");prev=r;
+  }
+  return L.join("\r\n");
 }
 function matOptions(sel){
   const groups={};
@@ -999,7 +1100,7 @@ function renderSlots(){
     const src=S.map.map((m,i)=>m===t&&inView(i)?i:-1).filter(i=>i>=0);
     let warn="";
     if(src.length>1){
-      const far=[];for(let a=0;a<src.length;a++)for(let b=a+1;b<src.length;b++)if(dist(S.colors[src[a]],S.colors[src[b]])>60)far.push(src[a],src[b]);
+      const far=[];for(let a=0;a<src.length;a++)for(let b=a+1;b<src.length;b++)if(dist(S.colors[src[a]],S.colors[src[b]])>FAR)far.push(src[a],src[b]);
       if(far.length){const u=[...new Set(far)];warn+=`<div class="warn">${icon("warn")}<span>${[...new Set(u.map(i=>colName(S.colors[i])))].join(", ").replace(/, ([^,]*)$/,tr(" und $1"," and $1"))}${tr(" werden in einer Farbe gedruckt"," will be printed in one colour")}</span></div>`;}
     }
     const bi=best(t);
@@ -1086,7 +1187,7 @@ async function convertAll(){
   const keep={sel:S.sel,map:S.map.slice(),slot:S.slot.slice(),mat:S.mat.slice(),edited:S.edited.slice(),matEdited:S.matEdited.slice(),proc:S.proc};
   const restore=()=>{Object.assign(S,{sel:keep.sel,map:keep.map.slice(),slot:keep.slot.slice(),mat:keep.mat.slice(),edited:keep.edited.slice(),matEdited:keep.matEdited.slice(),proc:keep.proc});applyView();};
   S.busyKind="all";lock(true);
-  const L=[],outer=new JSZip();let allOk=true,n=0;
+  const L=[],outer=new JSZip(),planRows=[];let allOk=true,n=0;
   try{
     for(const i of idx){
       const p=S.plates[i];S.progress=[++n,idx.length];setGo();
@@ -1095,9 +1196,12 @@ async function convertAll(){
       const nEr=r.L.filter(l=>l[0]==="er").length,nm=p.name;
       L.push([r.ok?"hok":"her",()=>`${tr("Platte","Plate")} ${p.id}${nm?" · "+nm:""}: `+(r.out?r.out.file:tr("fehlgeschlagen","failed"))+(nEr?` (${pl(nEr,"Fehler","Fehler","error","errors")})`:"")]);
       r.L.forEach(([c,t])=>L.push([c,t,1]));
-      if(r.blob)outer.file(r.out.file,r.blob);
+      if(r.blob){outer.file(r.out.file,r.blob);
+        const M=Math.max(...S.map)+1,usedT=new Set(S.map.filter((t,f)=>inView(f)));
+        planRows.push({i,file:r.out.file,slots:[0,1,2,3].map(t=>t<M?[S.slot[t].toUpperCase(),S.mat[t],usedT.has(t)]:null)});}
       if(!r.ok)allOk=false;
     }
+    if(planRows.length)outer.file(tr("Spulenplan.txt","spool-plan.txt"),"\ufeff"+planText(planRows));
     const zb=await outer.generateAsync({type:"blob",compression:"STORE",mimeType:"application/zip"});
     S.blob=zb;S.out={size:zb.size,file:S.name+tr("_canvas_alle-platten.zip","_canvas_all-plates.zip"),zip:true,n:idx.length};S.outErr=!allOk;
   }catch(e){const msg=e&&e.message||e;L.push(["er",()=>tr("Fehler beim Umwandeln: ","Conversion error: ")+msg]);S.out=null;S.blob=null;allOk=false;}
@@ -1352,7 +1456,10 @@ async function buildOne(){
     }
     log("",()=>flushFrom==="Projekt"?tr("Reinigungsmengen aus dem Projekt übernommen","Flush volumes taken from the project"):tr("Reinigungsmengen aus den Spulenfarben berechnet","Flush volumes calculated from the spool colours"));
     map.forEach((t,i)=>{if(inView(i))log("dot",()=>`Filament ${i+1} (${S.colors[i].toUpperCase()}) → Slot ${t+1}`);});
-    for(let t=0;t<M;t++)if(map.indexOf(t)<0)log("wa",()=>tr(`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`,`Slot ${t+1} is not used – filled with a grey placeholder so the numbers match`));
+    const usedSlots=new Set(map.filter((t,f)=>inView(f))),pe=single&&planOf(S.sel);
+    for(let t=0;t<M;t++)if(!usedSlots.has(t)){
+      if(pe&&pe.spool[t]>=0){const c=slot[t].toUpperCase();log("dot",()=>tr(`Slot ${t+1} wird auf dieser Platte nicht gebraucht – die Spule ${c} bleibt einfach stecken`,`Slot ${t+1} is not needed on this plate – spool ${c} simply stays loaded`));}
+      else log("wa",()=>tr(`Slot ${t+1} ist nicht belegt – mit grauem Platzhalter aufgefüllt, damit die Nummern stimmen`,`Slot ${t+1} is not used – filled with a grey placeholder so the numbers match`));}
     if(S.layers.some(l=>l.type!=="2"))log("wa",()=>tr("Enthält Pausen oder eigenen G-Code nach Höhe – unverändert übernommen, im Slicer prüfen","Contains pauses or custom G-code by height – kept unchanged, check in the slicer"));
     if((s0.nozzle_diameter||[]).length>1)log("wa",()=>tr("Projekt für einen Drucker mit zwei Düsen (z. B. H2D): alles auf eine Düse gesetzt","Project for a dual-nozzle printer (e.g. H2D): everything set to one nozzle"));
     const nz=nozzle(),cnz=parseFloat(first(cfg.nozzle_diameter));
@@ -1427,7 +1534,7 @@ window.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault()
 window.addEventListener("dragleave",e=>{if(!hasFiles(e))return;dragN=Math.max(0,dragN-1);if(!dragN)drop.classList.remove("on");});
 window.addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;drop.classList.remove("on");const f=e.dataTransfer.files[0];if(f)load(f);});
 /* ---------- Sprache ---------- */
-const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"The file is processed only in your browser and is not uploaded anywhere",
+const EN={brand:"Converter",local:"Runs locally, nothing is uploaded",localT:"The file is processed only in your browser. The page is technically restricted so it cannot send data to any other server.",
   h1:"Multicolour Bambu projects for the Centauri Carbon with Canvas",
   lead:"Open a MakerWorld or Bambu Studio file (.3mf), assign the filaments to the <b>four Canvas slots</b> and download the finished file for Elegoo Slicer or for OrcaSlicer with COSMOS firmware. Printer, process profile and Elegoo filaments are already set in it. Painting, colour changes by height and part colours are preserved.",
   printers:"For projects from all Bambu Lab printers, e.g. A1 mini, A1, P1S, P2S, X1C, H2D · made for Elegoo Slicer 1.5 and OrcaSlicer 2.4/2.5",

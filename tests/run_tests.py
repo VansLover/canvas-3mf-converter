@@ -35,6 +35,13 @@ def verify(path, target):
         return False, r.stdout + r.stderr
     return True, head
 
+async def wait_js(page, expr, timeout=180):
+    """Polls a JS expression (Playwright's wait_for_function needs 'unsafe-eval', which the page's CSP forbids)."""
+    for _ in range(int(timeout * 5)):
+        if await page.evaluate(expr): return
+        await page.wait_for_timeout(200)
+    raise TimeoutError('timeout waiting for ' + expr)
+
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -63,8 +70,12 @@ async def run():
                 if target == 'orca':  # import the COSMOS printer profile like a user would
                     await page.set_input_files('#cosmosFile', COSMOS)
                     if not await page.evaluate('$("#cosmosErr").hidden'): fail(f'{name}: COSMOS profile import failed')
+                if name == sorted(os.listdir(FIX))[0]:  # the page must not be able to send data anywhere
+                    r = await page.evaluate('fetch("https://example.com/",{method:"POST",body:"x"}).then(()=>"sent",()=>"blocked")')
+                    if r != 'blocked': fail('Content-Security-Policy does not block outgoing requests')
+                    await page.wait_for_timeout(300); errors.clear()
                 await page.set_input_files('#file', os.path.join(FIX, name))
-                await page.wait_for_function('!S.busy')
+                await wait_js(page, '!S.busy')
                 if name in EXPECT_LOAD_ERROR:
                     ok = not await page.evaluate('$("#err").hidden')
                     print(f'  {"ok  " if ok else "FAIL"} {name}: load error shown as expected')
@@ -100,7 +111,7 @@ async def run():
                     zips = []
                     page.on('download', lambda d: zips.append(d) if d.suggested_filename.endswith('.zip') else None)
                     await page.click('#goAll')  # builds the ZIP; the browser may or may not allow the automatic download
-                    await page.wait_for_function('!S.busy&&S.out&&S.out.zip', timeout=180000)
+                    await wait_js(page, '!S.busy&&S.out&&S.out.zip')
                     await page.wait_for_timeout(1500)
                     if not zips:  # automatic download not allowed any more: the button now downloads it
                         await page.click('#goAll')
@@ -113,8 +124,13 @@ async def run():
                     data = open(await zips[0].path(), 'rb').read()
                     z = zipfile.ZipFile(io.BytesIO(data))
                     expect = await page.evaluate('platesToZip().length')
-                    if len(z.namelist()) != expect: fail(f'{name}: ZIP has {len(z.namelist())} files, expected {expect}')
-                    for inner in z.namelist():
+                    files3mf = [n for n in z.namelist() if n.endswith('.3mf')]
+                    if len(files3mf) != expect: fail(f'{name}: ZIP has {len(files3mf)} 3MF files, expected {expect}')
+                    plans = [n for n in z.namelist() if n.endswith('.txt')]
+                    plan = z.read(plans[0]).decode('utf-8-sig') if plans else ''
+                    if not plans or not all(f in plan for f in files3mf): fail(f'{name}: spool plan missing or incomplete in ZIP')
+                    else: print(f'  ok   {name} ZIP/{plans[0]}: lists all {len(files3mf)} plates')
+                    for inner in files3mf:
                         out = os.path.join(tmp, f'{target}_zip_{inner}'); open(out, 'wb').write(z.read(inner))
                         ok, info = verify(out, target); n += 1
                         print(f'  {"ok  " if ok else "FAIL"} {name} ZIP/{inner}: {info.splitlines()[0]}')

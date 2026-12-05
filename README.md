@@ -13,6 +13,7 @@ Available in English and German (switch at the top right).
 - **Maps colours to the 4 Canvas slots:** Painting, colour changes by height and part colours are preserved. If a project has more than 4 colours, similar colours are merged. You can change the assignment by hand.
 - **Plate by plate:** Multi-plate projects with more than 4 colours in total are converted one plate at a time, each with its own slot assignment. Plates are shown with their preview images.
 - **All plates as ZIP:** One click converts every plate into its own file and downloads them together.
+- **Spool plan:** Across plates, each spool stays in the same slot wherever possible, so you swap as few spools as possible. The plan shows which spool to load or swap before each plate, and comes as a text file in the ZIP.
 - **Ready for the slicer:** Printer, process profile and Elegoo filament profiles are already selected in the file. The layer height and the settings the designer changed (walls, infill, supports, brim …) are carried over.
 - **No Bambu dialogs:** The file opens as a regular project, without “Load Whole File / Load Model Only”, version warnings or value substitutions.
 - **Two targets:**
@@ -28,7 +29,7 @@ Available in English and German (switch at the top right).
 3. Choose your slicer and click **Convert and download**.
 4. In the slicer use **Open Project**, check that filaments 1–4 match Canvas slots 1–4, then slice.
 
-The page runs entirely in your browser; your file never leaves your computer.
+The page runs entirely in your browser; your file never leaves your computer. A Content Security Policy makes sure the page cannot send data anywhere, even by mistake.
 
 **Install as an app:** In Chrome or Edge, click the install icon in the address bar (or menu → “Install app”). The converter then opens in its own window and also works offline. Alternatively, download `canvas-3mf-converter.html` from the [latest release](https://github.com/VansLover/canvas-3mf-converter/releases/latest) and open it with a double-click.
 

@@ -2,6 +2,14 @@
 
 All notable changes. The version is set in `tools/build.py`; a new version here creates a GitHub release automatically.
 
+## [1.3.0] – 2026-12-05
+
+- New: spool plan across all plates. A spool stays in the same Canvas slot from plate to plate; when a slot has to be swapped, the spool needed latest goes out. Filaments with the same colour and material count as one spool. The plan is shown under the plate previews and included in the ZIP as a text file.
+- New: slots that a plate does not use keep the spool that is still loaded, instead of a grey placeholder.
+- Improved: colours are compared the way the eye sees them (CIEDE2000) when merging more than four colours and for colour names.
+- Security: a Content Security Policy makes it technically impossible for the page to send data to other servers.
+- Improved: app icons are about 30 times smaller; better contrast for small labels; spool plan fits on phones.
+
 ## [1.2.0] – 2026-12-05
 
 - New: the page shows “New version available – reload” when an update was published while it is open.
